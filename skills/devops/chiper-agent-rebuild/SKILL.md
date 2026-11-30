@@ -46,9 +46,15 @@ python3 ~/.chiper/skills/devops/chiper-agent-rebuild/scripts/map_probe.py --chec
 
 | Output | Artinya | Tindakan |
 |---|---|---|
-| `"status": "FRESH"` | HEAD sama dengan entri log terakhir | Peta masih sah, lanjut |
-| `"status": "STALE"` | Kode berubah sejak rebuild terakhir | **Wajib probe ulang dulu**, baru kerja |
+| `"status": "FRESH"` | Tidak ada perubahan kode di luar skill ini | Peta masih sah, lanjut |
+| `"status": "STALE"` | Ada file kode berubah sejak rebuild terakhir (`code_changed_since_last_rebuild`) | **Wajib probe ulang dulu**, baru kerja |
 | exit code `1` | Stale | sama seperti di atas |
+
+Deteksi drift membandingkan **isi kode**, bukan hash commit: `git diff --name-only
+<head-di-log> HEAD` dengan `:(exclude)skills/devops/chiper-agent-rebuild`, ditambah
+`git status --porcelain`. Artinya commit yang hanya menulis log/peta (seperti commit
+penutup rebuild) **tidak** memicu STALE palsu — kalau memakai hash commit, setiap
+rebuild langsung diikuti alarm basi dan alarm itu jadi noise yang diabaikan.
 
 Kalau STALE, jangan lanjut ke langkah lain dengan peta lama. Jalankan probe dulu:
 

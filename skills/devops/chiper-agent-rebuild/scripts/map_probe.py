@@ -65,6 +65,8 @@ TEXT_EXT = SCRIPT_EXT | {
     ".q", ".ql", ".mdx", ".lock", ".env", ".sample",
 }
 
+SKILL_DIR_NAME = "chiper-agent-rebuild"
+
 MAX_PARSE_BYTES = 400_000     # file lebih besar: hanya stat, tidak diparse
 MAX_HEADER_LINES = 40
 
@@ -287,6 +289,7 @@ def scan(root: Path) -> dict:
 
     return {
         "root": str(root),
+        "code_sha": code_fingerprint(Path(root), files),
         "n_links": n_links,
         "n_regular": n_regular,
         "files": files,
@@ -325,6 +328,35 @@ def redact_url(url: str) -> str:
 # ----------------------------------------------------------------------------
 # Render
 # ----------------------------------------------------------------------------
+
+def code_fingerprint(root: Path, rels) -> str:
+    """Sidik jari ISI KODE, bukan commit.
+
+    Commit administratif (menambah log/peta) mengubah HEAD tapi tidak mengubah
+    kode. Kalau drift hanya membandingkan hash commit, setiap kali log ditulis
+    peta langsung dianggap basi — dan itu membuat alarm drift jadi noise yang
+    akhirnya diabaikan. Sidik jari ini hanya menghitung file di luar skill ini.
+    """
+    h = hashlib.sha256()
+    skip = f"skills/devops/{SKILL_DIR_NAME}/"
+    for rel in sorted(r for r in rels if not r.startswith(skip)):
+        h.update(rel.encode("utf-8", "replace"))
+        try:
+            st = (root / rel).stat()
+            h.update(f"{st.st_size}:{int(st.st_mtime)}\n".encode())
+        except OSError:
+            h.update(b"?\n")
+    return h.hexdigest()
+
+
+def _skill_version() -> str:
+    md = Path(__file__).resolve().parents[1] / "SKILL.md"
+    try:
+        m = re.search(r"^version:\s*(.+)$", md.read_text(encoding="utf-8"), re.M)
+        return m.group(1).strip().strip('"').strip("'") if m else ""
+    except OSError:
+        return ""
+
 
 def fmt_size(n: int) -> str:
     if n < 1024:
@@ -483,6 +515,7 @@ def render_map(scan_res: dict, git: dict, rt: dict) -> str:
     w(f"| total dirs | {len(scan_res['dirs']):,} |")
     w(f"| total LOC (terbaca) | {total_loc:,} |")
     w(f"| total size | {total_size/1024/1024:.1f} MB |")
+    w(f"| code fingerprint | `{scan_res.get('code_sha','')[:16]}` |")
     w(f"| FULL-INDEX | `references/FULL-INDEX.txt` ({len(files):,} baris) |")
     w("")
 
@@ -676,14 +709,30 @@ def main() -> int:
             for line in log.read_text(encoding="utf-8").splitlines():
                 if "head=" in line:
                     last = line.split("head=")[1].split()[0].strip("`")
-        status = "FRESH" if last and git["short"].startswith(last[:7]) else "STALE"
-        print(json.dumps({
+
+        # Drift = ada perubahan DI LUAR skill ini sejak rebuild terakhir.
+        # Commit yang cuma menyentuh skill ini (menulis log/peta) bukan drift.
+        excl = "':(exclude)skills/devops/" + SKILL_DIR_NAME + "'"
+        if last and re.fullmatch(r"[0-9a-f]{7,40}", last):
+            committed = sh(
+                f"git diff --name-only {last} HEAD -- . {excl}", root
+            )
+            dirty_now = sh(
+                f"git status --porcelain -- . {excl}", root
+            )
+            changed = sorted({l.strip() for l in (committed + "\n" + dirty_now).splitlines() if l.strip()})
+        else:
+            changed = ["? (tidak ada entri log / head tidak valid)"]
+        status = "FRESH" if not changed else "STALE"
+        result = {
             "status": status,
             "head": git["short"],
             "last_logged": last or None,
-            "dirty": git["dirty"],
-        }, indent=2))
-        # exit 0 = fresh, 1 = stale (mudah dipakai di shell)
+            "code_changed_since_last_rebuild": changed[:25],
+            "n_code_changed": len(changed),
+            "skill_version": _skill_version(),
+        }
+        print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0 if status == "FRESH" else 1
 
     out_dir = Path(args.out).expanduser().resolve() if args.out else (
@@ -712,6 +761,7 @@ def main() -> int:
         "loc": sum(r["loc"] for r in res["records"].values()),
         "kind_count": res["kind_count"],
         "runtime": {k: rt[k] for k in ("chiper_home", "skills_live", "version_pyproject", "version_installed")},
+        "code_sha": res.get("code_sha", ""),
         "map_sha256": hashlib.sha256(
             (out_dir / "CURRENT-MAP.md").read_bytes()
         ).hexdigest()[:16],

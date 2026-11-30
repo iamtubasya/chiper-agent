@@ -24,3 +24,10 @@ skill_version=1.0.0 (unchanged)
 note=final: peta lengkap + SKILL diperjelas (symlink), di-push ke origin/main
 sync: SKILL.md: sama; scripts/map_probe.py: sama; scripts/selfupdate.py: sama
 
+## 2026-11-30T18:24:35Z — rebuild
+head=994d435 dirty=1 files=185100 dirs=2333 loc=6901177
+map_sha=756e9d940c559b0d
+skill_version=1.0.0 (unchanged)
+note=fix drift: bandingkan perubahan kode (git diff di luar skill), bukan hash commit — commit log tidak lagi memicu STALE palsu
+sync: SKILL.md: sama; scripts/map_probe.py: disalin; scripts/selfupdate.py: sama
+
