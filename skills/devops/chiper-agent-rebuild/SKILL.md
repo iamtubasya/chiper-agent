@@ -188,6 +188,9 @@ menyimpulkan sukses dari "kelihatannya jalan".
 | `git remote` membawa token | Kredensial bocor ke peta yang di-commit | Probe sudah meredact URL; jangan dimatikan |
 | Probe dijalankan dari `--root` salah | Selesai dalam hitungan detik | Cek jumlah file di output |
 | `build/` ikut dipindai | LOC dan file dobel | Sudah dikecualikan; jangan dihapus dari exclusion |
+| **Disk penuh saat update** | `npm warn ENOSPC`, lalu tetap `✅ Chiper update finished.` | Kegagalan npm & skills_sync ditelan sebagai non-fatal → exit 0. Cek `df -h "$HOME"` dulu; sync manual setelah ruang lega |
+| `/root/...` di log padahal user bukan root | Update jalan sebagai root → `HOME=/root` | Jalankan sebagai pemilik install: `sudo -u <user> -H bash -lc 'chiper update'`. Semua path wajib `$HOME`/`$CHIPER_HOME`, jangan pernah `/root` |
+| Update bilang "Already up to date!" | 0 commit → **return tanpa sync skill** (`main.py:9031`) | `chiper-agent-rebuild/scripts/diagnose_update.py` untuk buktikan, lalu sync manual |
 
 ---
 
