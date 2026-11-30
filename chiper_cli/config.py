@@ -1622,6 +1622,16 @@ DEFAULT_CONFIG = {
 
     # Web dashboard settings
     "dashboard": {
+        # Build the web UI during `chiper update`?
+        #   "auto" (default) — only if the dashboard has ever been started on
+        #                      this machine (marker written by `chiper dashboard`).
+        #                      An install that only ever runs CLI/gateway never
+        #                      spends minutes + hundreds of MB on a Vite build
+        #                      the user did not ask for.
+        #   true            — always build on update (pre-2026-12 behaviour).
+        #   false           — never build on update; `chiper dashboard` still
+        #                      builds its own UI on startup (that IS the request).
+        "build_on_update": "auto",
         "theme": "default",  # Dashboard visual theme: "default", "midnight", "ember", "mono", "cyberpunk", "rose"
         # Hide the token/cost analytics surfaces (Analytics page, token bars and
         # cost figures on the Models page) by default.  The numbers shown there

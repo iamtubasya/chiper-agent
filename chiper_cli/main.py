@@ -4759,6 +4759,107 @@ def _run_npm_install_deterministic(
     )
 
 
+def _webui_marker_path() -> Path:
+    """Penanda bahwa user memang mengaktifkan dashboard web di mesin ini."""
+    return get_chiper_home() / ".webui_enabled"
+
+
+def mark_webui_enabled() -> None:
+    """Tulis penanda setelah dashboard web benar-benar dipakai/dibangun.
+
+    Dipakai untuk memutuskan apakah ``chiper update`` perlu membangun ulang
+    frontend. Tanpa penanda ini, setiap ``git pull`` yang menyentuh ``web/``
+    memicu build Vite (ratusan MB + beberapa menit) di server yang mungkin
+    tidak pernah membuka dashboard sama sekali — dan di disk kecil itu berakhir
+    ENOSPC di tengah npm install.
+    """
+    try:
+        marker = _webui_marker_path()
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("dashboard-webui\n", encoding="utf-8")
+    except OSError as exc:
+        logger.debug("Could not write web UI marker: %s", exc)
+
+
+def webui_enabled() -> bool:
+    """True kalau dashboard web pernah diaktifkan di mesin ini."""
+    try:
+        return _webui_marker_path().exists()
+    except OSError:
+        return False
+
+
+def _should_build_web_ui_on_update() -> bool:
+    """Apakah ``chiper update`` boleh membangun web UI?
+
+    Kebijakan (config ``dashboard.build_on_update``):
+
+      "auto" (default) — hanya kalau dashboard pernah diaktifkan (penanda ada).
+                         Update TIDAK memaksa build pada install yang cuma
+                         dipakai lewat CLI/gateway.
+      true             — selalu build saat update (perilaku lama, opt-in).
+      false            — tidak pernah build saat update.
+
+    Build tetap dilakukan oleh ``chiper dashboard`` sendiri (fatal=True) —
+    itu memang saat user minta UI-nya.
+    """
+    mode: object = "auto"
+    try:
+        from chiper_cli.config import load_config
+
+        cfg = load_config() or {}
+        dash = cfg.get("dashboard") if isinstance(cfg, dict) else None
+        if isinstance(dash, dict) and "build_on_update" in dash:
+            mode = dash.get("build_on_update")
+    except Exception as exc:  # config rusak tidak boleh mengubah default aman
+        logger.debug("Could not read dashboard.build_on_update: %s", exc)
+        mode = "auto"
+
+    if isinstance(mode, str):
+        val = mode.strip().lower()
+        if val in {"true", "yes", "1", "always", "on"}:
+            return True
+        if val in {"false", "no", "0", "never", "off"}:
+            return False
+        return webui_enabled()
+    if mode is None:
+        return webui_enabled()
+    return bool(mode)
+
+
+def _free_disk_mb(path: Path) -> int:
+    """Sisa ruang disk dalam MB, -1 kalau tidak bisa dibaca."""
+    probe = path if path.exists() else Path.home()
+    try:
+        return int(shutil.disk_usage(str(probe)).free // (1024 * 1024))
+    except OSError:
+        return -1
+
+
+def _web_ui_disk_preflight(web_dir: Path, *, fatal: bool, say) -> bool:
+    """Cegah npm install memakan disk sampai habis.
+
+    Tanpa ini, disk penuh muncul sebagai ratusan baris ``npm warn ENOSPC`` dan
+    ``chiper update`` tetap keluar dengan status 0 — user melihat
+    "✅ update finished" padahal setengah paket gagal dan ``node_modules``
+    tertinggal rusak. Lebih baik berhenti sekali dengan pesan yang bisa
+    ditindaklanjuti.
+    """
+    needed_mb = 800
+    free_mb = _free_disk_mb(web_dir)
+    if free_mb < 0 or free_mb >= needed_mb:
+        return True
+    prefix = "✗" if fatal else "⚠"
+    say(
+        f"  {prefix} Ruang disk tidak cukup: sisa {free_mb} MB, "
+        f"butuh ~{needed_mb} MB untuk npm install + build web UI"
+    )
+    say("  Bebaskan ruang dulu, misalnya:")
+    say("    npm cache clean --force && rm -rf ~/.npm/_cacache")
+    say("  Lalu jalankan ulang perintahnya.")
+    return False
+
+
 def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
     """Build the web UI frontend if npm is available.
 
@@ -4793,6 +4894,12 @@ def _build_web_ui(web_dir: Path, *, fatal: bool = False) -> bool:
             _say("Web UI frontend not built and npm is not available.")
             _say("Install Node.js, then run:  cd web && npm install && npm run build")
         return not fatal
+
+    # Ruang disk diperiksa SEBELUM npm menyentuh apa pun. Kegagalan ENOSPC di
+    # tengah install meninggalkan node_modules rusak dan (di jalur update)
+    # tetap dilaporkan sukses dengan exit 0.
+    if not _web_ui_disk_preflight(_workspace_root(web_dir), fatal=fatal, say=_say):
+        return False
     # Same pre-flight as the update flow: if the workspace tree cannot resolve
     # (private package missing from the registry) say so once instead of
     # letting npm print its E404 dump a second time.
@@ -6108,7 +6215,10 @@ def _update_via_zip(args):
         _install_python_dependencies_with_optional_fallback(pip_cmd)
 
     _update_node_dependencies()
-    _build_web_ui(PROJECT_ROOT / "web")
+    if _should_build_web_ui_on_update():
+        _build_web_ui(PROJECT_ROOT / "web")
+    else:
+        print("→ Web UI build dilewati (dashboard web belum pernah diaktifkan)")
 
     # Sync skills
     try:
@@ -9268,7 +9378,11 @@ def _cmd_update_impl(args, gateway_mode: bool):
         _refresh_active_lazy_features()
 
         _update_node_dependencies()
-        _build_web_ui(PROJECT_ROOT / "web")
+        if _should_build_web_ui_on_update():
+            _build_web_ui(PROJECT_ROOT / "web")
+        else:
+            print("→ Web UI build dilewati (dashboard web belum pernah diaktifkan)")
+            print("  Aktifkan dengan: chiper dashboard   |  paksa: chiper config set dashboard.build_on_update true")
 
         # Rebuild the desktop app if the source tree changed since the last
         # build.  ``chiper desktop --build-only`` uses the content-hash stamp
@@ -11230,6 +11344,12 @@ def cmd_dashboard(args):
             print("  Or drop --skip-build to build automatically.")
             sys.exit(1)
         print(f"→ Skipping web UI build (--skip-build); using dist at {_dist_root}")
+
+    # Dashboard benar-benar dipakai di mesin ini (build sukses, dist valid, atau
+    # CHIPER_WEB_DIST disediakan). Tandai supaya `chiper update` berikutnya tahu
+    # bahwa membangun ulang frontend memang diinginkan — bukan dipaksa ke
+    # server yang cuma pakai CLI/gateway.
+    mark_webui_enabled()
 
     # Discover and load plugins so any DashboardAuthProvider plugin
     # (e.g. plugins/dashboard_auth/chiper) registers BEFORE start_server's

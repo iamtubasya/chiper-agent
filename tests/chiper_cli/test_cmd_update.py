@@ -210,6 +210,11 @@ class TestCmdUpdateBranchFallback:
     ):
         from chiper_cli import main as hm
 
+        # Sejak `dashboard.build_on_update: "auto"` (default), update hanya
+        # membangun web UI kalau dashboard pernah diaktifkan di mesin ini.
+        # Test ini menguji jalur build, jadi tandai dulu.
+        hm.mark_webui_enabled()
+
         mock_which.side_effect = {"uv": "/usr/bin/uv", "npm": "/usr/bin/npm"}.get
         mock_run.side_effect = _make_run_side_effect(
             branch="main", verify_ok=True, commit_count="1"
@@ -220,6 +225,7 @@ class TestCmdUpdateBranchFallback:
         import subprocess as _subprocess
         build_ok = _subprocess.CompletedProcess([], 0, stdout="", stderr="")
         with patch.object(hm, "_is_termux_env", return_value=False), \
+             patch.object(hm, "_web_ui_build_needed", return_value=True), \
              patch.object(hm, "_run_with_idle_timeout", return_value=build_ok) as mock_idle:
             cmd_update(mock_args)
 
@@ -831,3 +837,67 @@ termux = ["rich>=14"]
 
     assert hm._load_installable_optional_extras(group="all") == ["mcp"]
     assert hm._load_installable_optional_extras(group="termux-all") == ["termux", "mcp"]
+
+
+class TestUpdateSkipsWebBuildUnlessDashboardEnabled:
+    """Kebijakan: update TIDAK membangun web UI kecuali dashboard pernah dipakai.
+
+    Regresi yang dicegah: `chiper update` memaksa Vite build di setiap pull
+    yang menyentuh web/ — di server CLI/gateway-only itu memakan menit + ratusan
+    MB dan berakhir ENOSPC di tengah npm install, sementara update tetap
+    melaporkan sukses (exit 0).
+    """
+
+    @patch("shutil.which")
+    @patch("subprocess.run")
+    def test_no_marker_means_no_vite_build(self, mock_run, mock_which, mock_args, tmp_path, monkeypatch):
+        from chiper_cli import main as hm
+        import subprocess as _subprocess
+
+        monkeypatch.setattr(hm, "_webui_marker_path", lambda: tmp_path / ".webui_enabled")
+        monkeypatch.setattr(hm, "get_chiper_home", lambda: tmp_path)
+        assert hm.webui_enabled() is False
+
+        mock_which.side_effect = {"uv": "/usr/bin/uv", "npm": "/usr/bin/npm"}.get
+        mock_run.side_effect = _make_run_side_effect(
+            branch="main", verify_ok=True, commit_count="1"
+        )
+        build_ok = _subprocess.CompletedProcess([], 0, stdout="", stderr="")
+        with patch.object(hm, "_is_termux_env", return_value=False), \
+             patch.object(hm, "_web_ui_build_needed", return_value=True), \
+             patch.object(hm, "_run_with_idle_timeout", return_value=build_ok) as mock_idle:
+            cmd_update(mock_args)
+
+        # Build memang "perlu" (di-patch True), tapi gate kebijakan menolak:
+        # dashboard belum pernah diaktifkan -> tidak boleh ada Vite build.
+        assert mock_idle.call_count == 0
+
+    @patch("shutil.which")
+    @patch("subprocess.run")
+    def test_config_true_forces_build_without_marker(self, mock_run, mock_which, mock_args, tmp_path, monkeypatch):
+        from chiper_cli import main as hm
+        import subprocess as _subprocess
+        from chiper_cli import config as config_mod
+
+        monkeypatch.setattr(hm, "_webui_marker_path", lambda: tmp_path / ".webui_enabled")
+        real_load = config_mod.load_config
+
+        def fake_load(*a, **k):
+            cfg = real_load(*a, **k) or {}
+            if isinstance(cfg, dict):
+                cfg = {**cfg, "dashboard": {**(cfg.get("dashboard") or {}), "build_on_update": True}}
+            return cfg
+
+        monkeypatch.setattr(config_mod, "load_config", fake_load)
+
+        mock_which.side_effect = {"uv": "/usr/bin/uv", "npm": "/usr/bin/npm"}.get
+        mock_run.side_effect = _make_run_side_effect(
+            branch="main", verify_ok=True, commit_count="1"
+        )
+        build_ok = _subprocess.CompletedProcess([], 0, stdout="", stderr="")
+        with patch.object(hm, "_is_termux_env", return_value=False), \
+             patch.object(hm, "_web_ui_build_needed", return_value=True), \
+             patch.object(hm, "_run_with_idle_timeout", return_value=build_ok) as mock_idle:
+            cmd_update(mock_args)
+
+        assert mock_idle.call_count >= 1
