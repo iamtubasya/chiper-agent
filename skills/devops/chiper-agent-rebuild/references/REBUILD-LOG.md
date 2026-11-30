@@ -17,3 +17,10 @@ skill_version=1.0.0 (unchanged)
 note=peta lengkap: setiap file+folder, fungsi nyata tiap script, blok runtime, symlink ditandai
 sync: SKILL.md: sama; scripts/map_probe.py: disalin; scripts/selfupdate.py: sama
 
+## 2026-11-30T18:20:34Z — rebuild
+head=371797e dirty=0 files=185100 dirs=2333 loc=6901120
+map_sha=4a0a4b36743c0cf6
+skill_version=1.0.0 (unchanged)
+note=final: peta lengkap + SKILL diperjelas (symlink), di-push ke origin/main
+sync: SKILL.md: sama; scripts/map_probe.py: sama; scripts/selfupdate.py: sama
+
