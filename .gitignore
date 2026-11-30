@@ -13,6 +13,13 @@ build/
 .eggs/
 venv/
 .venv/
+
+# The vendored dashboard UI kit ships PRECOMPILED: its package.json points
+# `main`/`exports` at ./dist, and `web` consumes it as a workspace symlink, so
+# dist/ IS the runtime artifact offline / fresh installs load. Only the generic
+# Python-oriented `dist/` rule above would swallow it, which breaks any install
+# that cannot run the build toolchain.
+!packages/chiper-research-ui/dist/
 _venv/
 venv.old/
 
@@ -79,7 +86,10 @@ agent-browser/
 result
 
 # Build Output
-chiper_cli/web_dist/
+# chiper_cli/web_dist/ is tracked on purpose: the dashboard is served from it,
+# and a fresh install has no node_modules to rebuild it with. Shipping the
+# bundle means `chiper dashboard` works offline immediately. Rebuild and
+# re-commit it whenever web/ changes.
 chiper_cli/tui_dist/*
 chiper_cli/scripts/
 apps/desktop/build/

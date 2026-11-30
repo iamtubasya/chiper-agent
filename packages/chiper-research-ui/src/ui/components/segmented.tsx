@@ -32,8 +32,14 @@ export function Segmented<T extends string>({
               'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-midground/30',
               size === 'sm' && 'h-7 px-2.5 text-xs',
               size === 'md' && 'h-8 px-3 text-xs',
+              // Active = INVERTED SOLID (bg-midground + text-background) used to
+              // leave a pale block in a dark UI — the single brightest object on
+              // screen, and in NEON VOID it read as an un-reskinned light-theme
+              // fossil. Soft tint + a coloured glow keeps the emphasis but
+              // belongs to the canvas, and it themes for free (whichever accent
+              // the theme ships is the colour that blooms).
               active
-                ? 'bg-midground text-background'
+                ? 'bg-midground/[0.14] text-midground [box-shadow:0_0_14px_-5px_currentColor] hover:bg-midground/20'
                 : 'text-text-secondary hover:bg-midground/10 hover:text-midground'
             )}
             key={opt.value}

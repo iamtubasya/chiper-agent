@@ -11155,8 +11155,8 @@ def mount_spa(application: FastAPI):
 # Built-in dashboard themes — label + description only.  The actual color
 # definitions live in the frontend (web/src/themes/presets.ts).
 _BUILTIN_DASHBOARD_THEMES = [
-    {"name": "default",       "label": "Chiper Teal",         "description": "Classic dark teal — the canonical Chiper look"},
-    {"name": "default-large", "label": "Chiper Teal (Large)", "description": "Chiper Teal with bigger fonts and roomier spacing"},
+    {"name": "default",       "label": "Neon Void",          "description": "Purple-black void with hacker neon — violet core, cyan/green signal"},
+    {"name": "default-large", "label": "Neon Void (Large)",   "description": "Neon Void with bigger fonts and roomier spacing"},
     {"name": "chiper-blue",     "label": "Chiper Blue",           "description": "Light mode — vivid Chiper-blue accents on cream canvas"},
     {"name": "midnight",      "label": "Midnight",            "description": "Deep blue-violet with cool accents"},
     {"name": "ember",     "label": "Ember",          "description": "Warm crimson and bronze — forge vibes"},

@@ -521,7 +521,7 @@ function SessionRow({
 
   return (
     <div
-      className={`max-w-full min-w-0 overflow-hidden border transition-colors ${containerClasses}`}
+      className={`neon-run max-w-full min-w-0 overflow-hidden border transition-colors ${containerClasses}`}
     >
       <div
         className="flex cursor-pointer items-start gap-3 p-3 transition-colors hover:bg-secondary/30"
@@ -1316,7 +1316,8 @@ export default function SessionsPage() {
       </Dialog>
 
       {stats && (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border border-border bg-background-base/40 px-4 py-3">
+        <div
+          className="neon-run neon-slow flex flex-wrap items-center gap-x-6 gap-y-2 border border-border bg-background-base/40 px-4 py-3">
           <div className="flex flex-col">
             <span className="text-lg font-semibold tabular-nums leading-none">
               {stats.total}
@@ -1376,7 +1377,7 @@ export default function SessionsPage() {
       )}
 
       {activeAction && (
-        <div className="border border-border bg-background-base/50">
+        <div className="neon-run border border-border bg-background-base/50">
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
               {actionStatus?.running ? (
@@ -1592,7 +1593,7 @@ export default function SessionsPage() {
           </div>
         ) : (
           <>
-            <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="neon-list flex min-w-0 flex-col gap-1.5">
               {filtered.map((s, index) => (
                 <SessionRow
                   key={s.id}
@@ -1642,10 +1643,11 @@ export default function SessionsPage() {
               </CardHeader>
 
               <CardContent className="grid min-w-0 gap-3">
-                {recentSessions.map((s) => (
+                {recentSessions.map((s, i) => (
                   <div
                     key={s.id}
-                    className="flex min-w-0 max-w-full flex-col gap-2 border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+                    style={{ "--neon-run-speed": `${3 + (i % 4) * 0.45}s` } as React.CSSProperties}
+                    className="neon-run flex min-w-0 max-w-full flex-col gap-2 border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="font-mondwest normal-case min-w-0 truncate text-sm font-medium">

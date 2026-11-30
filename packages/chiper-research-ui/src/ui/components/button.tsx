@@ -93,9 +93,19 @@ const buttonVariants = cva(
       outlined: { true: 'text-midground bg-transparent' },
       size: {
         default: 'px-[.9em_.75em] py-[1.25em]',
-        icon: 'p-2 aspect-square grid-cols-1 place-items-center [&>svg]:size-3.5',
+        // `aspect-square` alone has no intrinsic width: a grid button laying
+        // out in a single 1fr column stretches to its block parent, and
+        // aspect-square then derives the height from that stretched width —
+        // a 12px wrench icon renders as a 116x116 tile. Icon buttons must
+        // size from content, hence `w-fit` + `justify-self-start`.
+        icon: 'p-2 aspect-square w-fit justify-self-start grid-cols-1 place-items-center [&>svg]:size-3.5',
         sm: 'px-3 py-1.5 text-[0.7rem] tracking-[0.15em] [&>svg]:size-3',
-        xs: 'p-1 aspect-square grid-cols-1 place-items-center [&>svg]:size-3'
+        // `xs` is used both for icon-only buttons and for small LABELLED
+        // buttons ("New skill"). aspect-square would make a labelled one as
+        // tall as its text is wide (a 116x116 tile around 12px of type), so
+        // squareness comes from the symmetric `p-1` padding instead, which
+        // still yields a perfect square for icon-only content.
+        xs: 'p-1 w-fit justify-self-start grid-cols-1 place-items-center [&>svg]:size-3'
       }
     }
   }

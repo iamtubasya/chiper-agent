@@ -39,7 +39,7 @@ function NestedValueEditor({
 }) {
   if (isRecord(value)) {
     return (
-      <div className="grid gap-2 border border-border p-2">
+      <div className="neon-run grid gap-2 border border-border p-2">
         {Object.entries(value).map(([subKey, subVal]) => (
           <div key={subKey} className="grid gap-1">
             <Label className="text-xs text-muted-foreground">{subKey}</Label>
@@ -93,7 +93,7 @@ export function AutoField({
 
   if (isRecord(value) || (Array.isArray(value) && value.some((item) => isRecord(item)))) {
     return (
-      <div className="grid gap-3 border border-border p-3">
+      <div className="neon-run grid gap-3 border border-border p-3">
         <Label className="text-xs font-medium">{label}</Label>
         <FieldHint schema={schema} schemaKey={schemaKey} />
         <NestedValueEditor fieldKey={schemaKey} value={value} onChange={onChange} />

@@ -683,7 +683,7 @@ function TelegramOnboardingPanel({
   );
 
   return (
-    <div className="rounded-sm border border-border bg-background/35 p-4">
+    <div className="neon-run rounded-sm border border-border bg-background/35 p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"

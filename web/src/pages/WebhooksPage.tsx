@@ -338,7 +338,7 @@ export default function WebhooksPage() {
 
                 <div className="grid gap-2">
                   <Label>Webhook URL</Label>
-                  <div className="flex items-center gap-2 border border-border bg-background/40 px-3 py-2">
+                  <div className="neon-run flex items-center gap-2 border border-border bg-background/40 px-3 py-2">
                     <span className="flex-1 min-w-0 truncate font-mono text-xs">
                       {created.url}
                     </span>

@@ -89,7 +89,7 @@ function SkillsPicker({
   return (
     <div
       id={id}
-      className="max-h-36 overflow-y-auto border border-border bg-background/40 p-1"
+      className="neon-run max-h-36 overflow-y-auto border border-border bg-background/40 p-1"
     >
       {all.map((skill) => (
         <label

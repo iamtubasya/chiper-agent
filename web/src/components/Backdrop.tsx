@@ -83,6 +83,23 @@ export function Backdrop() {
         />
       </div>
 
+      {/* NEON VOID — CRT scanline field. Sits at z-98: above the page
+          content, below the warm-glow vignette (z-99) and well below the
+          foreground-inversion layer (z-200) so a light theme still flips
+          correctly. Opacity is deliberately tiny (0.05) — the point is a
+          texture you feel, not lines you read through. `currentColor`
+          resolves against the theme midground, so the field tints with
+          whatever accent the active theme ships. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[98]"
+        style={{
+          opacity: 0.05,
+          backgroundImage:
+            "repeating-linear-gradient(to bottom, currentColor 0px, currentColor 1px, transparent 1px, transparent 3px)",
+        }}
+      />
+
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-[99]"

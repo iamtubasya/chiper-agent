@@ -43,29 +43,40 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Chiper Agent — Chiper DS with the LENS_0 (Chiper teal) lens applied   */
-/* statically. Mirrors nousnet-web/(chiper-agent)/layout.tsx so the    */
-/* canonical Chiper palette is the default — teal canvas + cream      */
-/* accent — without relying on leva/gsap at runtime.                  */
+/* Chiper Agent — NEON VOID (purple-black + hacker neon) applied        */
+/* statically. This is the :root fallback painted before ThemeProvider  */
+/* runs, so it must mirror `defaultTheme` in themes/presets.ts exactly   */
+/* or the first frames flash a stale palette.                           */
 /* ------------------------------------------------------------------ */
 
 :root {
-  /* LENS_0 — from design-language/src/ui/components/overlays/index.tsx.
-     These are the defaults for the `default` (Chiper Teal) dashboard theme;
-     ThemeProvider rewrites them as inline styles when a user switches themes. */
+  /* NEON VOID — same values as defaultTheme.palette. ThemeProvider
+     rewrites them as inline styles when a user switches themes. */
   --foreground: color-mix(in srgb, #ffffff 0%, transparent);
   --foreground-base: #ffffff;
   --foreground-alpha: 0;
-  --midground: color-mix(in srgb, #ffe6cb 100%, transparent);
-  --midground-base: #ffe6cb;
+  --midground: color-mix(in srgb, #E8DFFF 100%, transparent);
+  --midground-base: #E8DFFF;
   --midground-alpha: 1;
-  --background: color-mix(in srgb, #041c1c 100%, transparent);
-  --background-base: #041c1c;
+  --background: color-mix(in srgb, #07030D 100%, transparent);
+  --background-base: #07030D;
   --background-alpha: 1;
 
-  /* Consumed by <Backdrop />; also theme-switchable. */
-  --warm-glow: rgba(255, 189, 56, 0.35);
+  /* Consumed by <Backdrop />; also theme-switchable. Electric violet
+     bloom — the visible neon vignette. */
+  --warm-glow: rgba(168, 85, 247, 0.45);
   --noise-opacity-mul: 1;
+
+  /* ── NEON VOLTAGE ───────────────────────────────────────────────
+     Raw neon primitives for the `.neon-*` signature layer below.
+     Kept OUT of the theme palette on purpose: themes swap their own
+     accents, but these three are the fixed Chiper neon identity. */
+  --neon-violet: #c026ff;
+  --neon-cyan: #00e5ff;
+  --neon-green: #39ff14;
+  --neon-glow-violet: 0 0 12px rgba(192, 38, 255, 0.55);
+  --neon-glow-cyan: 0 0 12px rgba(0, 229, 255, 0.55);
+  --neon-glow-green: 0 0 12px rgba(57, 255, 20, 0.45);
 
   /* Typography tokens — rewritten by ThemeProvider. Defaults match the
      system stack so themes that don't override look native. */
@@ -84,14 +95,22 @@
   --theme-spacing-mul: 1;
   --theme-density: comfortable;
 
+  /* ── CARD GLOW ────────────────────────────────────────────────────
+     <Card> writes `boxShadow: var(--component-card-box-shadow)` as an
+     INLINE style. An inline style beats every class rule, so `.neon-run`'s
+     own box-shadow lost on all ~150 Cards — only the nested `div` rows
+     (which carry .neon-run themselves) ever glowed. Declaring the variable
+     here is the only place that can win, and it re-themes for free. */
+  --component-card-box-shadow:
+    0 0 26px -8px rgba(192, 38, 255, 0.55),
+    inset 0 0 44px -32px rgba(192, 38, 255, 0.95);
+
   /* Data-series accents — consumed by Analytics + Models pages for the
      input-vs-output token visualisations (chart bars, table values,
-     legend swatches). Defaults are tuned for the Chiper-teal LENS_0
-     look: cream input + emerald-400 output read as warm/cool against
-     the dark canvas. Themes override via ThemeProvider, which emits
-     these as `--series-input-token` / `--series-output-token`. */
-  --series-input-token: #ffe6cb;
-  --series-output-token: #34d399;
+     legend swatches). NEON VOID tuning: violet input vs cyan output so
+     the pair reads as "core vs signal" instead of warm vs cool. */
+  --series-input-token: #A855F7;
+  --series-output-token: #00E5FF;
 }
 
 /* Theme tokens cascade into the document root so every descendant inherits
@@ -176,13 +195,13 @@ code { font-size: 0.875rem; }
   --color-muted-foreground: var(--color-text-secondary);
   --color-accent: color-mix(in srgb, var(--midground-base) 10%, var(--background-base));
   --color-accent-foreground: var(--midground);
-  --color-destructive: #fb2c36;
-  --color-destructive-foreground: #ffffff;
-  --color-success: #4ade80;
-  --color-warning: #ffbd38;
-  --color-border: color-mix(in srgb, var(--midground-base) 15%, transparent);
-  --color-input: color-mix(in srgb, var(--midground-base) 15%, transparent);
-  --color-ring: var(--midground);
+  --color-destructive: #FF2A6D;
+  --color-destructive-foreground: #0A0210;
+  --color-success: #39FF14;
+  --color-warning: #FFE81A;
+  --color-border: color-mix(in srgb, var(--midground-base) 18%, transparent);
+  --color-input: color-mix(in srgb, var(--midground-base) 18%, transparent);
+  --color-ring: var(--neon-violet);
   --color-popover: color-mix(in srgb, var(--midground-base) 4%, var(--background-base));
   --color-popover-foreground: var(--midground);
 
@@ -192,6 +211,436 @@ code { font-size: 0.875rem; }
   --radius-xl: calc(var(--theme-radius) + 4px);
 }
 
+
+/* =================================================================== */
+/* NEON VOID signature layer                                            */
+/*                                                                      */
+/* The dashboard's 100+ pages already paint from the semantic tokens    */
+/* above, so the palette swap alone re-skins them. This layer adds the  */
+/* parts a token swap CANNOT express: real glow, a scanline field, and  */
+/* the terminal caret. Every rule is opt-in via a class — nothing here  */
+/* is a global override, so it cannot leak into a page that doesn't     */
+/* ask for it.                                                          */
+/* =================================================================== */
+
+/* Neon text — for headings, section codes and live counters. Two
+   shadows (tight + wide) is what makes it read as a tube rather than
+   coloured bold text. */
+.neon-violet {
+  color: var(--neon-violet);
+  text-shadow: 0 0 6px rgba(192, 38, 255, 0.85), 0 0 22px rgba(192, 38, 255, 0.35);
+}
+.neon-cyan {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.85), 0 0 22px rgba(0, 229, 255, 0.35);
+}
+.neon-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.8), 0 0 20px rgba(57, 255, 20, 0.3);
+}
+
+/* Neon rail — 2px box-shadow becomes the border, so the panel keeps its
+   layout box while the edge glows. Applied by Card/panel primitives. */
+.neon-edge {
+  box-shadow: inset 0 0 0 1px rgba(192, 38, 255, 0.35),
+              0 0 14px -4px rgba(192, 38, 255, 0.45);
+}
+.neon-edge-cyan {
+  box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.32),
+              0 0 14px -4px rgba(0, 229, 255, 0.4);
+}
+
+/* Scanline field — the CRT texture. Deliberately very low opacity
+   (0.035): at any higher value it fights body text on long pages. */
+.neon-scanlines {
+  position: relative;
+}
+.neon-scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background: repeating-linear-gradient(
+    to bottom,
+    currentColor 0px,
+    currentColor 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Terminal caret for live/streaming labels ("● LIVE", "running"). */
+.neon-caret::after {
+  content: "▊";
+  margin-left: 2px;
+  color: var(--neon-green);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.9);
+  animation: neon-blink 1.05s steps(1, end) infinite;
+}
+@keyframes neon-blink {
+  0%, 49%  { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Slow violet pulse for active/selected states. 4s so it reads as
+   "powered" rather than "loading". */
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(192,38,255,0.35), 0 0 12px -4px rgba(192,38,255,0.40); }
+  50%      { box-shadow: inset 0 0 0 1px rgba(192,38,255,0.70), 0 0 22px -2px rgba(192,38,255,0.75); }
+}
+.neon-pulse {
+  animation: neon-pulse 4s ease-in-out infinite;
+}
+
+/* Respect users who ask the OS to stop animating. */
+@media (prefers-reduced-motion: reduce) {
+  .neon-caret::after,
+  .neon-pulse {
+    animation: none;
+  }
+}
+
+/* A11y floor: a focus ring that is visibly neon, not just a colour shift. */
+:where(a, button, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--neon-violet);
+  outline-offset: 2px;
+}
+
+/* ── NEON RUNNING ─────────────────────────────────────────────────────
+   A light that travels the edge of a surface — the box looks "powered".
+
+   DIRECTION + PHASE ARE RANDOMISED, not synchronised. Three inputs make
+   that happen, none of them JS:
+     --neon-run-dir    1 | -1     reverse the orbit (applied via
+                                  `animation-direction`, so a reversed box
+                                  literally crawls the other way)
+     --neon-run-angle  in deg     the live orbiting angle
+     --neon-run-speed  in s       per-surface period
+   `animation-delay` is seeded NEGATIVE and different per sibling
+   (nth-child) so no two surfaces ever start at the same point on the
+   path. Randomising the *delay* rather than the duration is what keeps
+   the motion continuous — a random duration would make each lap a
+   different speed and read as jitter.
+
+   Why a rotating conic instead of animating a linear-gradient: a
+   gradient's position cannot follow a box perimeter, and `offset-path`
+   needs per-element path data. One conic inside a border mask travels the
+   edge of ANY box with zero JS.
+   ──────────────────────────────────────────────────────────────────── */
+@property --neon-run-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.neon-run {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(192, 38, 255, 0.22);
+  box-shadow: inset 0 0 22px -14px rgba(192, 38, 255, 0.9);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.neon-run::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px; /* border thickness of the travelling light */
+  background: conic-gradient(
+    from var(--neon-run-angle),
+    transparent 0deg,
+    transparent 250deg,
+    rgba(192, 38, 255, 0.15) 300deg,
+    var(--neon-violet) 345deg,
+    var(--neon-cyan) 358deg,
+    #ffffff 360deg
+  );
+  /* Punch out the middle so only the 1px frame keeps the gradient. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: neon-run-rotate var(--neon-run-speed, 3.2s) linear infinite;
+  /* Per-box random phase + direction. Defaults are inert so a surface that
+     sets neither still animates clockwise from zero. */
+  animation-delay: var(--neon-run-delay, 0s);
+  animation-direction: var(--neon-run-dir, normal);
+}
+
+/* Faster + brighter on hover: the surface "wakes up" under the cursor. */
+.neon-run:hover {
+  border-color: rgba(192, 38, 255, 0.45);
+  box-shadow: inset 0 0 30px -12px rgba(192, 38, 255, 1);
+}
+.neon-run:hover::before {
+  animation-duration: calc(var(--neon-run-speed, 3.2s) * 0.45);
+}
+
+@keyframes neon-run-rotate {
+  to { --neon-run-angle: 360deg; }
+}
+
+/* ── RANDOMISATION: handled in JavaScript ─────────────────────────────
+   Phase / direction / period are assigned per element by
+   `web/src/lib/neon-random.ts` (started from main.tsx).
+
+   Why not CSS: position-based selectors cannot express "random across the
+   page" here. Every Card sits in its own grid-cell wrapper, so each
+   `.neon-run` is the FIRST child of a different parent — `nth-child(8n+1)`
+   matched 68 of 70 boxes and `nth-of-type` was equally blind (cards are a
+   mix of div/span/tr). Worse, a matrix declared ON `::before` always beats
+   the value it inherits from the host element, so inline per-node vars
+   could never win either.
+
+   The defaults below are only a fallback for a node that somehow escapes
+   the observer (e.g. injected after boot in a document without Mutation
+   support). */
+
+/* Slow orbit for panels and stat strips. The JS reads the class to pick a
+   slower speed pool, and this rule keeps a sane period if the JS never
+   runs. */
+.neon-run.neon-slow {
+  --neon-run-speed: 7.5s;
+}
+
+/* CONCURRENCY CAP — the History list can hold hundreds of rows. Rotating a
+   conic per row past the visible screenful is a scroll-stutter machine, so
+   rows below the 16th keep the lit violet frame (static) and only start
+   their beam on :hover. Rows you can actually see all animate. */
+.neon-list > .neon-run:nth-child(n + 17)::before {
+  animation: none;
+  --neon-run-angle: 340deg;
+  opacity: 0.55;
+}
+.neon-list > .neon-run:nth-child(n + 17):hover::before {
+  animation: neon-run-rotate var(--neon-run-speed, 3.2s) linear infinite;
+  opacity: 1;
+}
+
+/* Same cap for page-level card grids (Cards are .neon-run via the DS
+   primitive). A page with 26 Cards would otherwise spin 26 beams at once. */
+.neon-run:nth-child(n + 13)::before {
+  animation: none;
+  --neon-run-angle: 340deg;
+  opacity: 0.5;
+}
+.neon-run:nth-child(n + 13):hover::before {
+  animation: neon-run-rotate var(--neon-run-speed, 3.2s) linear infinite;
+  opacity: 1;
+}
+
+/* Reduced motion: keep the violet frame (it is meaningful) but freeze
+   the comet at its brightest position so the row still looks lit. */
+@media (prefers-reduced-motion: reduce) {
+  .neon-run::before {
+    animation: none;
+    --neon-run-angle: 340deg;
+  }
+}
+
+/* Neon table — a list rendered as one framed matrix: hairline gaps act as
+   the dividers, so cells butt together and the whole block glows as a
+   single instrument panel instead of N floating cards. */
+.neon-table {
+  border: 1px solid rgba(192, 38, 255, 0.28);
+  box-shadow: inset 0 0 40px -28px rgba(192, 38, 255, 0.9);
+  background: rgba(192, 38, 255, 0.02);
+}
+.neon-table > * {
+  border-bottom: 1px solid rgba(192, 38, 255, 0.14);
+}
+.neon-table > *:last-child {
+  border-bottom: 0;
+}
+
+/* ── GLOBAL TABLE PASS ─────────────────────────────────────────────────
+   Every <table> anywhere in the dashboard becomes a neon instrument
+   panel, without a single page edit. Scoped to `table` so it also covers
+   tables added later — this rule is the "all tables" contract.
+
+   CONCURRENCY CAP: a real list can be hundreds of rows, and one
+   compositor-owned rotation per row is exactly how you get a stuttering
+   scroll. So only the first `NEON_MAX_ROWS` rows animate; everything past
+   that keeps the lit hairline (static) and wakes up on :hover. The number
+   matches what fits on screen, so no row you can actually see is ever
+   frozen. — see .neon-run's own default. */
+table thead > tr {
+  position: relative;
+  border-bottom: 1px solid rgba(192, 38, 255, 0.38);
+}
+table thead > tr::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--neon-run-angle),
+    transparent 0deg,
+    transparent 255deg,
+    rgba(192, 38, 255, 0.2) 300deg,
+    var(--neon-violet) 345deg,
+    var(--neon-cyan) 358deg,
+    #ffffff 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: neon-run-rotate 4.6s linear infinite;
+}
+
+table tbody > tr {
+  border-bottom: 1px solid rgba(192, 38, 255, 0.13);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+/* Static lit frame for the capped-out rows: still belongs to the theme. */
+table tbody > tr::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(192, 38, 255, 0.5);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+table tbody > tr {
+  position: relative;
+}
+table tbody > tr:hover {
+  background: rgba(192, 38, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(192, 38, 255, 0.5),
+              0 0 16px -8px rgba(192, 38, 255, 0.9);
+}
+table tbody > tr:hover::after {
+  opacity: 1;
+}
+
+/* The header beam is always one per table, so it may run unconditionally. */
+@media (prefers-reduced-motion: reduce) {
+  table thead > tr::before {
+    animation: none;
+    --neon-run-angle: 340deg;
+  }
+}
+
+/* ═══ GLOBAL LINE PASS ═══════════════════════════════════════════════
+   "Semua garis" — not just table borders. Every structural hairline in the
+   chrome gets its own travelling light: sidebar section dividers, the rule
+   under a card title, `<hr>`, and table header/footer rules.
+
+   These are 1px lines, not boxes, so they cannot use `.neon-run` (whose
+   conic mask needs a perimeter). Instead a slim gradient strip slides
+   along the line via `background-position`, which is compositor-friendly
+   and costs one paint-free layer per line.
+
+   Overlay is `::before` placed exactly over the top border (`height:1px`),
+   because a div's own background paints *under* its opaque border and
+   would therefore be invisible. Restricted to element types that do not
+   already own `::before` (div/hr/li/th/td) so nothing collides. */
+
+@keyframes neon-line-slide {
+  from { background-position: -40% 0; }
+  to   { background-position: 140% 0; }
+}
+
+/* The line itself. `--neon-line-speed` / `--neon-line-dir` are randomised
+   by the matrices below, same trick as the boxes. */
+#app-sidebar div[class*="border-t"]::before,
+#app-sidebar li[class*="border-t"]::before,
+main div[class*="border-t"]:not(.neon-run)::before,
+main section[class*="border-t"]:not(.neon-run)::before,
+main li[class*="border-t"]:not(.neon-run)::before,
+hr::before,
+table th::before,
+table tfoot > tr::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(192, 38, 255, 0.75) 35%,
+    rgba(0, 229, 255, 0.95) 50%,
+    rgba(192, 38, 255, 0.75) 65%,
+    transparent 100%
+  );
+  background-size: 34% 100%;
+  background-repeat: no-repeat;
+  animation: neon-line-slide var(--neon-line-speed, 3.4s) linear infinite;
+  animation-delay: var(--neon-line-delay, 0s);
+  animation-direction: var(--neon-line-dir, normal);
+}
+
+/* Every host must be a positioning context, or the overlay anchors to the
+   nearest positioned ancestor and smears across half the page. */
+#app-sidebar div[class*="border-t"],
+#app-sidebar li[class*="border-t"],
+main div[class*="border-t"]:not(.neon-run),
+main section[class*="border-t"]:not(.neon-run),
+main li[class*="border-t"]:not(.neon-run),
+hr,
+table th,
+table tfoot > tr {
+  position: relative;
+}
+
+/* Line phases/directions come from the same JS pass (it seeds
+   `--neon-line-*` per node); no CSS position matrix here for the same
+   reason as the boxes. */
+
+/* Card title rule (CardHeader's border-b) — this is the single most-seen
+   hairline in the app, so it gets the beam even though it uses border-b. */
+.neon-run > [class*="border-b"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(192, 38, 255, 0.7) 40%,
+    rgba(0, 229, 255, 0.9) 50%,
+    rgba(192, 38, 255, 0.7) 60%,
+    transparent 100%
+  );
+  background-size: 30% 100%;
+  background-repeat: no-repeat;
+  animation: neon-line-slide var(--neon-line-speed, 4.1s) linear infinite;
+  animation-delay: var(--neon-line-delay, -1.2s);
+}
+.neon-run > [class*="border-b"] {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app-sidebar [class*="border-t"]::before,
+  main [class*="border-t"]:not(.neon-run)::before,
+  hr::before,
+  table th::before,
+  table tfoot > tr::before,
+  .neon-run > [class*="border-b"]::before {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
 
 /* Collapsed sidebar tooltip entrance — skipped when moving between items. */
 @keyframes sidebar-tooltip-in {

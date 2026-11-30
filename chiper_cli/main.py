@@ -4520,6 +4520,18 @@ def _web_ui_build_needed(web_dir: Path) -> bool:
     if not sentinel.exists():
         return True
     dist_mtime = sentinel.stat().st_mtime
+    # A machine that has never installed the frontend cannot rebuild it: no
+    # node_modules means no Vite, no dependencies, and npm install needs the
+    # network. Tarball/git extraction also stamps every file with nearly the
+    # same mtime, so a source file routinely looks "newer" than the bundle and
+    # would drag a fresh server into a doomed `npm install` right at dashboard
+    # startup. When the committed prebuilt chiper_cli/web_dist/ bundle is
+    # present and the toolchain is absent, that bundle IS the intended UI.
+    # Developer trees (node_modules present) keep the mtime staleness path.
+    if not (web_dir / "node_modules").is_dir() and not (
+        web_dir.parent / "node_modules"
+    ).is_dir():
+        return False
     skip = frozenset({"node_modules", "dist"})
     for dirpath, dirnames, filenames in os.walk(web_dir, topdown=True):
         dirnames[:] = [d for d in dirnames if d not in skip]

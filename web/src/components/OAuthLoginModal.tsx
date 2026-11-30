@@ -260,7 +260,7 @@ export function OAuthLoginModal({ provider, onClose, onSuccess }: Props) {
               <p className="text-sm text-muted-foreground">
                 {t.oauth.enterCodePrompt}
               </p>
-              <div className="flex items-center justify-between gap-2 border border-border bg-secondary/30 p-4">
+              <div className="neon-run flex items-center justify-between gap-2 border border-border bg-secondary/30 p-4">
                 <code className="font-mono-ui text-2xl tracking-widest text-foreground">
                   {
                     (

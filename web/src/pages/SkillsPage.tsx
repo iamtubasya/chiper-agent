@@ -353,7 +353,7 @@ export default function SkillsPage() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
         <aside aria-label={t.skills.title} className="sm:w-56 sm:shrink-0">
           <div className="sm:sticky sm:top-0">
-            <div className="flex flex-col rounded-none border border-border bg-muted/20">
+            <div className="neon-run flex flex-col rounded-none border border-border bg-muted/20">
               <div className="hidden sm:flex items-center gap-2 px-3 py-2 border-b border-border">
                 <Filter className="h-3 w-3 text-text-tertiary" />
                 <span className="font-mondwest text-display text-xs tracking-[0.12em] text-text-secondary">
@@ -493,7 +493,7 @@ export default function SkillsPage() {
                         .replace("{s}", activeSkills.length !== 1 ? "s" : "")}
                     </Badge>
                     <Button
-                      size="xs"
+                      size="sm"
                       outlined
                       className="uppercase"
                       onClick={openCreateEditor}
@@ -593,11 +593,11 @@ export default function SkillsPage() {
                                 </span>
                               )}
                               <div className="mt-3">
-                                <Button
-                                  size="xs"
-                                  outlined
-                                  onClick={() => setConfigToolset(ts)}
-                                >
+                              <Button
+                                size="sm"
+                                outlined
+                                onClick={() => setConfigToolset(ts)}
+                              >
                                   <Wrench className="h-3 w-3 mr-1" />
                                   Configure
                                 </Button>
@@ -1462,7 +1462,7 @@ function ScanPanel({
   return (
     <div className="flex flex-col gap-3">
       {/* Verdict header */}
-      <div className="flex flex-wrap items-center gap-2 border border-border p-3">
+      <div className="neon-run flex flex-wrap items-center gap-2 border border-border p-3">
         <v.Icon
           className={cn(
             "h-6 w-6",
@@ -1513,7 +1513,7 @@ function ScanPanel({
 
       {/* Findings */}
       {scan.findings.length > 0 && (
-        <div className="flex flex-col border border-border divide-y divide-border">
+        <div className="neon-run flex flex-col border border-border divide-y divide-border">
           {scan.findings.map((f, i) => (
             <div key={i} className="flex items-start gap-2 p-2">
               <Badge tone={SEVERITY_TONE[f.severity] || "outline"} className="text-xs shrink-0">

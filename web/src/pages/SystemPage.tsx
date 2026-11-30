@@ -1017,7 +1017,7 @@ export default function SystemPage() {
                   {prov.provider}
                 </span>
                 {prov.entries.map((entry) => (
-                  <div key={`${prov.provider}-${entry.index}`} className="flex items-center gap-3 border border-border bg-background/40 px-3 py-2">
+                  <div key={`${prov.provider}-${entry.index}`} className="neon-run flex items-center gap-3 border border-border bg-background/40 px-3 py-2">
                     <span className="text-sm font-medium">{entry.label}</span>
                     <span className="font-mono text-xs text-muted-foreground">{entry.token_preview}</span>
                     <Badge tone="outline">{entry.auth_type}</Badge>
@@ -1152,7 +1152,7 @@ export default function SystemPage() {
                 {Object.entries(shareResult.urls).map(([label, url]) => (
                   <div
                     key={label}
-                    className="flex items-center gap-2 bg-background/50 border border-border px-3 py-2"
+                    className="neon-run flex items-center gap-2 bg-background/50 border border-border px-3 py-2"
                   >
                     <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     <span className="font-mono text-xs shrink-0 w-24 truncate text-muted-foreground">

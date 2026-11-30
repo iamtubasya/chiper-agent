@@ -878,8 +878,15 @@ function SidebarNavLink({
             {isActive && (
               <span
                 aria-hidden
-                className="absolute left-0 top-0 bottom-0 w-px bg-midground"
-                style={{ mixBlendMode: "plus-lighter" }}
+                className="absolute left-0 top-0 bottom-0 w-[2px]"
+                style={{
+                  background: "var(--neon-cyan)",
+                  // Glow is drawn INWARD (inset) — an outward box-shadow bled
+                  // past the sidebar's own border and read as a clipped dot
+                  // floating on the frame edge.
+                  boxShadow:
+                    "inset 0 0 6px rgba(0, 229, 255, 0.9), 6px 0 12px -6px rgba(0, 229, 255, 0.85)",
+                }}
               />
             )}
           </>

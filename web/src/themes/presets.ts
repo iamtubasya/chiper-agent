@@ -40,18 +40,51 @@ const DEFAULT_LAYOUT: ThemeLayout = {
 
 export const defaultTheme: DashboardTheme = {
   name: "default",
-  label: "Chiper Teal",
-  description: "Classic dark teal — the canonical Chiper look",
+  label: "Neon Void",
+  description: "Purple-black void with hacker neon — violet core, cyan/green signal",
   palette: {
-    background: { hex: "#041c1c", alpha: 1 },
-    midground: { hex: "#ffe6cb", alpha: 1 },
+    // NEON VOID — deep black with a violet undertone. Deliberately NOT pure
+    // #000: the slight indigo lift lets the neon accents bloom without the
+    // canvas reading as a dead OLED smear.
+    background: { hex: "#07030D", alpha: 1 },
+    // Body/primary text. Near-white with a lavender cast so long-form text
+    // stays readable while still belonging to the purple family. The actual
+    // NEON lives in `warmGlow` + the `.neon-*` layer in index.css, never in
+    // the text ramp — electric violet on black fails contrast at body size.
+    midground: { hex: "#E8DFFF", alpha: 1 },
     foreground: { hex: "#ffffff", alpha: 0 },
-    warmGlow: "rgba(255, 189, 56, 0.35)",
+    // Electric violet bloom; this is the visible neon vignette in the
+    // top-left of <Backdrop />.
+    warmGlow: "rgba(168, 85, 247, 0.45)",
     noiseOpacity: 1,
   },
-  typography: DEFAULT_TYPOGRAPHY,
-  layout: DEFAULT_LAYOUT,
-  terminalBackground: "#000000",
+  typography: {
+    // Monospace-first UI: the single strongest "hacker terminal" cue, and
+    // JetBrains Mono is bundled locally under /fonts-terminal/ so this costs
+    // zero network requests (unlike the Google-Fonts themes below).
+    fontSans: `"JetBrains Mono", ${SYSTEM_MONO}`,
+    fontMono: `"JetBrains Mono", ${SYSTEM_MONO}`,
+    baseSize: "15px",
+    lineHeight: "1.55",
+    letterSpacing: "0",
+  },
+  layout: {
+    ...DEFAULT_LAYOUT,
+    // Sharp instrument geometry — rounded corners read as consumer SaaS,
+    // not as a console.
+    radius: "0",
+  },
+  terminalBackground: "#050209",
+  colorOverrides: {
+    success: "#39FF14",
+    warning: "#FFE81A",
+    destructive: "#FF2A6D",
+  },
+  seriesColors: {
+    inputTokenAccent: "#A855F7",
+    outputTokenAccent: "#00E5FF",
+  },
+  swatchColors: ["#07030D", "#C026FF", "#00E5FF"],
 };
 
 export const midnightTheme: DashboardTheme = {
@@ -285,18 +318,21 @@ export const nousBlueTheme: DashboardTheme = {
  */
 export const defaultLargeTheme: DashboardTheme = {
   name: "default-large",
-  label: "Chiper Teal (Large)",
-  description: "Chiper Teal with bigger fonts and roomier spacing",
+  label: "Neon Void (Large)",
+  description: "Neon Void with bigger fonts and roomier spacing",
   palette: defaultTheme.palette,
   typography: {
-    ...DEFAULT_TYPOGRAPHY,
+    ...(defaultTheme.typography as ThemeTypography),
     baseSize: "18px",
     lineHeight: "1.65",
   },
   layout: {
     ...DEFAULT_LAYOUT,
+    radius: "0",
     density: "spacious",
   },
+  terminalBackground: defaultTheme.terminalBackground,
+  colorOverrides: defaultTheme.colorOverrides,
 };
 
 export const BUILTIN_THEMES: Record<string, DashboardTheme> = {

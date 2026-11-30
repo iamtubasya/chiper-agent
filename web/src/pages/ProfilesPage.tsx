@@ -144,7 +144,7 @@ function ProfileActionsMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 min-w-[200px] border border-border bg-card shadow-lg"
+          className="neon-run absolute right-0 top-full z-50 mt-1 min-w-[200px] border border-border bg-card shadow-lg"
         >
           {!isActive && (
             <button

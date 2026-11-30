@@ -43,7 +43,7 @@ export function PlatformsCard({ platforms }: PlatformsCardProps) {
           return (
             <div
               key={name}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border p-3 w-full"
+              className="neon-run flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border p-3 w-full"
             >
               <div className="flex items-center gap-3 min-w-0 w-full">
                 <IconComponent
