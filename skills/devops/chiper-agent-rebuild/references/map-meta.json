@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-11-30T18:24:35+00:00",
+  "generated_at": "2026-11-30T23:23:40+00:00",
   "root": "/home/agentuser/chiper",
   "git": {
-    "head": "994d43520a6256b8b32993cc2775146e4bfe93bc",
-    "short": "994d435",
+    "head": "1e46ac386450ebfd269bf07862a3493b1c154e4d",
+    "short": "1e46ac3",
     "branch": "main",
-    "dirty": "1",
-    "commit_date": "2026-12-01T02:20:52+08:00",
+    "dirty": "0",
+    "commit_date": "2026-12-01T07:21:02+08:00",
     "remote": "https://<redacted>@github.com/iamtubasya/chiper-agent.git",
     "ahead_behind": "n/a"
   },
-  "files": 185100,
-  "n_regular": 184980,
+  "files": 185102,
+  "n_regular": 184982,
   "n_links": 120,
   "dirs": 2333,
-  "loc": 6901177,
+  "loc": 6901742,
   "kind_count": {
     "other": 552,
     "yaml": 224,
     "docs": 178294,
-    "python": 1511,
+    "python": 1512,
     "nix": 13,
     "shell": 139,
     "json": 174,
@@ -29,7 +29,7 @@
     "other-lang": 89,
     "js": 371,
     "skill-def": 681,
-    "test": 1710,
+    "test": 1711,
     "powershell": 5
   },
   "runtime": {
@@ -38,6 +38,6 @@
     "version_pyproject": "0.16.0",
     "version_installed": "0.16.0"
   },
-  "code_sha": "4f72a7fd67fb3d17e0f82eff7cfd69daf9928a166c3059c6a3352bcb2b8b2091",
-  "map_sha256": "756e9d940c559b0d"
+  "code_sha": "11797f5fbf2d40e4e655682faa8d4fcdd19beb3ff8e23d9bcb9fa62174eb2a20",
+  "map_sha256": "19a60d8cbaf047bb"
 }

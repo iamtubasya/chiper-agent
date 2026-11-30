@@ -392,7 +392,7 @@
 
 - `jupyter-live-kernel`
 
-## `devops` — 8 skill, 22 file
+## `devops` — 8 skill, 23 file
 
 - `chiper-agent-rebuild`
 - `chiper-multi-soul-profiles`

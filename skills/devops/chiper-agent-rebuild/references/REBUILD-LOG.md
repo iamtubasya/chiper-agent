@@ -31,3 +31,10 @@ skill_version=1.0.0 (unchanged)
 note=fix drift: bandingkan perubahan kode (git diff di luar skill), bukan hash commit — commit log tidak lagi memicu STALE palsu
 sync: SKILL.md: sama; scripts/map_probe.py: disalin; scripts/selfupdate.py: sama
 
+## 2026-11-30T23:23:40Z — rebuild
+head=1e46ac3 dirty=0 files=185102 dirs=2333 loc=6901742
+map_sha=19a60d8cbaf047bb
+skill_version=1.0.0 (unchanged)
+note=patch update: gate web UI build (dashboard.build_on_update=auto) + penanda .webui_enabled + preflight disk sebelum npm; 17 tes baru, 51+133 passed
+sync: SKILL.md: disalin; scripts/map_probe.py: sama; scripts/selfupdate.py: sama
+

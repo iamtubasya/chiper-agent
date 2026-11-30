@@ -5,18 +5,18 @@
 
 | Field | Nilai |
 |---|---|
-| generated_at | `2026-11-30T18:24:30Z` |
+| generated_at | `2026-11-30T23:23:36Z` |
 | repo | `https://<redacted>@github.com/iamtubasya/chiper-agent.git` |
 | branch | `main` |
-| HEAD | `994d435` (2026-12-01T02:20:52+08:00) |
-| dirty files | 1 |
+| HEAD | `1e46ac3` (2026-12-01T07:21:02+08:00) |
+| dirty files | 0 |
 | ahead/behind | `n/a` |
-| total files | **185,100** (reguler 184,980 + symlink 120) |
+| total files | **185,102** (reguler 184,982 + symlink 120) |
 | total dirs | 2,333 |
-| total LOC (terbaca) | 6,901,177 |
-| total size | 526.6 MB |
-| code fingerprint | `4f72a7fd67fb3d17` |
-| FULL-INDEX | `references/FULL-INDEX.txt` (185,100 baris) |
+| total LOC (terbaca) | 6,901,742 |
+| total size | 526.7 MB |
+| code fingerprint | `11797f5fbf2d40e4` |
+| FULL-INDEX | `references/FULL-INDEX.txt` (185,102 baris) |
 
 
 ## Runtime mesin ini (saat probe jalan)
@@ -59,8 +59,8 @@
 | kind | jumlah |
 |---|---|
 | docs | 178,294 |
-| test | 1,710 |
-| python | 1,511 |
+| test | 1,711 |
+| python | 1,512 |
 | ts | 1,122 |
 | skill-def | 681 |
 | other | 552 |
@@ -78,8 +78,8 @@
 
 | folder | file | langsung | isi |
 |---|---|---|---|
-| `skills` | 180,016 | 0 | apple/autonomous-ai-agents/chiper-bounty/chiper-cyber/chiper-dev/chiper-web3/creative/data-science/devops/dogfood/email/github |
-| `tests` | 1,601 | 96 | acp/acp_adapter/agent/chiper_cli/chiper_state/cli/cron/docker/e2e/fakes/fixtures/gateway |
+| `skills` | 180,017 | 0 | apple/autonomous-ai-agents/chiper-bounty/chiper-cyber/chiper-dev/chiper-web3/creative/data-science/devops/dogfood/email/github |
+| `tests` | 1,602 | 96 | acp/acp_adapter/agent/chiper_cli/chiper_state/cli/cron/docker/e2e/fakes/fixtures/gateway |
 | `website` | 729 | 7 | docs/i18n/scripts/src/static |
 | `apps` | 586 | 0 | bootstrap-installer/desktop/shared |
 | `optional-skills` | 401 | 1 | autonomous-ai-agents/blockchain/communication/creative/devops/dogfood/email/finance/gaming/health/mcp/migration |
@@ -123,7 +123,7 @@
 | `skills/research` | 5 | 63 |
 | `skills/mlops` | 8 | 34 |
 | `skills/software-development` | 19 | 33 |
-| `skills/devops` | 8 | 22 |
+| `skills/devops` | 8 | 23 |
 | `skills/github` | 6 | 16 |
 | `skills/autonomous-ai-agents` | 4 | 7 |
 | `skills/media` | 4 | 7 |
@@ -978,7 +978,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `chiper_cli/colors.py` | python | 38 | 937B | Shared ANSI color utilities for Chiper CLI modules. |
 | `chiper_cli/commands.py` | python | 1956 | 82K | Slash command definitions and autocomplete for the Chiper CLI. Central registry for all slash commands. Every consumer -- CLI help, gateway dispatch,  |
 | `chiper_cli/completion.py` | python | 319 | 11K | Shell completion script generation for chiper CLI. Walks the live argparse parser tree to generate accurate, always-up-to-date completion scripts — no |
-| `chiper_cli/config.py` | python | 6734 | 296K | Configuration management for Chiper Agent. Config files are stored in ~/.chiper/ for easy access: - ~/.chiper/config.yaml - All settings (model, tools |
+| `chiper_cli/config.py` | python | 6744 | 296K | Configuration management for Chiper Agent. Config files are stored in ~/.chiper/ for easy access: - ~/.chiper/config.yaml - All settings (model, tools |
 | `chiper_cli/container_boot.py` | python | 460 | 19K | Container-boot reconciliation of per-profile gateway s6 services. Service directories under /run/service/ live on **tmpfs** and are wiped on every con |
 | `chiper_cli/copilot_auth.py` | python | 392 | 13K | GitHub Copilot authentication utilities. Implements the OAuth device code flow used by the Copilot CLI and handles token validation/exchange for the C |
 | `chiper_cli/cron.py` | python | 357 | 13K | Cron subcommand for chiper CLI. Handles standalone cron management commands like list, create, edit, pause/resume/run/remove, status, and tick. |
@@ -1020,7 +1020,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `chiper_cli/kanban_specify.py` | python | 273 | 9K | Kanban triage specifier — flesh out a one-liner into a real spec. Used by ``chiper kanban specify [task_id / --all]``. Takes a task that lives in the  |
 | `chiper_cli/kanban_swarm.py` | python | 279 | 9K | Kanban Swarm v1: thin swarm topology helpers on top of Kanban. This module intentionally does not introduce a second scheduler. It writes a small task |
 | `chiper_cli/logs.py` | python | 394 | 13K | ``chiper logs`` — view and filter Chiper log files. Supports tailing, following, session filtering, level filtering, component filtering, and relative |
-| `chiper_cli/main.py` | python | 0 | 510K |  |
+| `chiper_cli/main.py` | python | 0 | 515K |  |
 | `chiper_cli/managed_uv.py` | python | 254 | 9K | Managed uv — one path, no guessing. Chiper owns its own uv binary at ``$CHIPER_HOME/bin/uv`` (or ``uv.exe`` on Windows). Every code path that needs uv |
 | `chiper_cli/mcp_catalog.py` | python | 778 | 28K | MCP catalog — curated, Chiper-approved MCP servers shipped with the repo. Mirrors the optional-skills/ pattern: each catalog entry lives under ``optio |
 | `chiper_cli/mcp_config.py` | python | 914 | 32K | MCP Server Management CLI — ``chiper mcp`` subcommand. Implements ``chiper mcp add/remove/list/test/configure`` for interactive MCP server lifecycle m |
@@ -2405,7 +2405,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `scripts/whatsapp-bridge/package-lock.json` | json | 2141 | 75K |  |
 | `scripts/whatsapp-bridge/package.json` | json | 19 | 470B |  |
 
-### `tests/` — 1,601 file
+### `tests/` — 1,602 file
 
 | file | kind | LOC | size | role |
 |---|---|---|---|---|
@@ -2651,7 +2651,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `tests/chiper_cli/test_clear_stale_base_url.py` | test | 74 | 3K | Tests for _clear_stale_openai_base_url() cleanup after provider switch (#5161). |
 | `tests/chiper_cli/test_cli_active_session_limit.py` | test | 41 | 1K | symbols: def test_cli_claim_active_session_respects_global_limit |
 | `tests/chiper_cli/test_cli_output.py` | test | 20 | 661B | symbols: def test_password_prompt_uses_masked_secret_prompt, def test_empty_password_prompt_returns_default |
-| `tests/chiper_cli/test_cmd_update.py` | test | 833 | 34K | Tests for cmd_update — branch fallback when remote branch doesn't exist. |
+| `tests/chiper_cli/test_cmd_update.py` | test | 903 | 37K | Tests for cmd_update — branch fallback when remote branch doesn't exist. |
 | `tests/chiper_cli/test_cmd_update_docker.py` | test | 185 | 7K | Tests for ``chiper update`` / ``--check`` inside the Docker container. Background: ``.dockerignore`` excludes ``.git``, so the existing git-pull updat |
 | `tests/chiper_cli/test_coalesce_session_args.py` | test | 112 | 5K | Tests for _coalesce_session_name_args — multi-word session name merging. |
 | `tests/chiper_cli/test_codex_cli_model_picker.py` | test | 192 | 6K | Regression tests for the /model picker's credential-discovery paths. Covers: - Normal path (tokens already in Chiper auth store) - Claude Code fallbac |
@@ -2941,6 +2941,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `tests/chiper_cli/test_web_server_skill_editor.py` | test | 259 | 9K | Tests for the dashboard skill editor endpoints and cron skill attachment. The Skills page can now create/edit custom skills (SKILL.md) and the Cron pa |
 | `tests/chiper_cli/test_web_server_skills_profiles.py` | test | 213 | 8K | Regression tests for dashboard profile-scoped skills/toolsets management. "Set as active" on the Profiles page only flips the sticky ``active_profile` |
 | `tests/chiper_cli/test_web_ui_build.py` | test | 337 | 16K | Tests for _web_ui_build_needed — staleness check for the web UI dist. Critical invariant: the dashboard Vite build outputs to chiper_cli/web_dist/ (vi |
+| `tests/chiper_cli/test_web_ui_build_gate.py` | test | 168 | 7K | Tests for the web UI build gate. Kebijakan yang dikunci di sini: * ``chiper dashboard`` -> SELALU membangun UI (itu permintaan user) dan menulis penan |
 | `tests/chiper_cli/test_webhook_cli.py` | test | 213 | 8K | Tests for chiper_cli/webhook.py — webhook subscription CLI. |
 | `tests/chiper_cli/test_whatsapp_cloud_setup.py` | test | 406 | 17K | Tests for the WhatsApp Cloud API setup wizard. Covers: - Field-shape validators (catch the #1 setup mistake — phone number in the Phone Number ID fiel |
 | `tests/chiper_cli/test_whatsapp_setup_ordering.py` | test | 140 | 5K | Regression tests for ``cmd_whatsapp`` env-var write ordering. Before the fix, ``chiper whatsapp`` wrote ``WHATSAPP_ENABLED=true`` at step 2 — before n |
@@ -4623,7 +4624,7 @@ Semua path tetap ada di `FULL-INDEX.txt`.
 
 | folder | file |
 |---|---|
-| `skills/` | 180,016 |
+| `skills/` | 180,017 |
 | `website/` | 729 |
 | `.plans/` | 2 |
 | `acp_registry/` | 2 |

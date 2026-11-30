@@ -181927,6 +181927,7 @@ skills/devops/chiper-agent-rebuild/references/REBUILD-LOG.md
 skills/devops/chiper-agent-rebuild/references/SCRIPT-REGISTRY.md
 skills/devops/chiper-agent-rebuild/references/SKILLS-INDEX.md
 skills/devops/chiper-agent-rebuild/references/map-meta.json
+skills/devops/chiper-agent-rebuild/scripts/diagnose_update.py
 skills/devops/chiper-agent-rebuild/scripts/map_probe.py
 skills/devops/chiper-agent-rebuild/scripts/selfupdate.py
 skills/devops/chiper-multi-soul-profiles/SKILL.md
@@ -182809,6 +182810,7 @@ tests/chiper_cli/test_web_server_session_search.py
 tests/chiper_cli/test_web_server_skill_editor.py
 tests/chiper_cli/test_web_server_skills_profiles.py
 tests/chiper_cli/test_web_ui_build.py
+tests/chiper_cli/test_web_ui_build_gate.py
 tests/chiper_cli/test_webhook_cli.py
 tests/chiper_cli/test_whatsapp_cloud_setup.py
 tests/chiper_cli/test_whatsapp_setup_ordering.py
