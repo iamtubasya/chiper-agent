@@ -1539,7 +1539,17 @@ switch_soul('chiper-cyber')
     # Seed bundled skills into ~/.chiper/skills/ (manifest-based, one-time per skill)
     log_info "Syncing bundled skills to ~/.chiper/skills/ ..."
     if "$INSTALL_DIR/venv/bin/python" "$INSTALL_DIR/tools/skills_sync.py" 2>/dev/null; then
-        log_success "Skills synced to ~/.chiper/skills/"
+        # Verify the seed actually landed. skills_sync is keyed by skill name,
+        # so a duplicate name used to be silently dropped; a fresh install must
+        # carry the whole library, not most of it. -type f excludes the compat
+        # aliases (symlinked .md shims) so they are not double-counted.
+        _seeded_skills=$(find "$CHIPER_HOME/skills" -name 'SKILL.md' -type f 2>/dev/null | wc -l | tr -d ' ')
+        if [ "${_seeded_skills:-0}" -lt 100 ]; then
+            log_warn "Only ${_seeded_skills} skills seeded (expected 500+)."
+            log_info "Re-run the seed with:  $INSTALL_DIR/venv/bin/python $INSTALL_DIR/tools/skills_sync.py"
+        else
+            log_success "Skills synced to ~/.chiper/skills/ (${_seeded_skills} skills)"
+        fi
     else
         # Fallback: simple directory copy if Python sync fails
         if [ -d "$INSTALL_DIR/skills" ] && [ ! "$(ls -A "$CHIPER_HOME/skills/" 2>/dev/null | grep -v '.bundled_manifest')" ]; then

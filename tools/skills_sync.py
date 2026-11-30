@@ -508,6 +508,13 @@ def sync_skills(quiet: bool = False) -> dict:
     user_modified = []
     suppressed_skipped: List[str] = []
     skipped = 0
+    # `name:` is not unique across a bundled tree (a renamed skill can leave
+    # its old directory behind, and compat aliases share a name), while the
+    # manifest is keyed by name but destinations are keyed by PATH. Without
+    # this set, the second directory carrying an already-registered name
+    # falls into the "in manifest but not on disk — user deleted it" branch
+    # and is silently dropped, so a fresh install seeds N-1 skills.
+    seeded_this_run: set = set()
 
     for skill_name, skill_src in bundled_skills:
         # Curator-pruned built-ins: do not re-seed. The suppression list
@@ -520,6 +527,22 @@ def sync_skills(quiet: bool = False) -> dict:
             continue
 
         dest = _compute_relative_dest(skill_src, bundled_dir)
+        # Path-keyed guard. A duplicate `name:` whose directory differs has
+        # never been seeded under THIS path, so it must be copied rather than
+        # read as "deleted on disk". Runs before the manifest branch so the
+        # existing in-manifest/skip logic is untouched for normal trees.
+        if skill_name in seeded_this_run and skill_name in manifest and not dest.exists():
+            try:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(skill_src, dest)
+                copied.append(skill_name)
+                if not quiet:
+                    print(f"  + {skill_name} (duplicate name, separate path)")
+            except (OSError, IOError) as e:
+                if not quiet:
+                    print(f"  ! Failed to copy {skill_name}: {e}")
+            continue
+        seeded_this_run.add(skill_name)
         bundled_hash = _dir_hash(skill_src)
 
         # Recover an orphaned backup before classifying. If a previous
