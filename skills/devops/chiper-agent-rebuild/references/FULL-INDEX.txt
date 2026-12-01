@@ -963,7 +963,9 @@ chiper_cli/subcommands/update.py
 chiper_cli/subcommands/version.py
 chiper_cli/subcommands/webhook.py
 chiper_cli/subcommands/whatsapp.py
+chiper_cli/web_dist/apple-touch-icon.png
 chiper_cli/web_dist/favicon.ico
+chiper_cli/web_dist/icon-512.png
 chiper_cli/web_dist/index.html
 chiper_cli/web_dist/assets/Collapse-Bold-mgICk9-_.woff2
 chiper_cli/web_dist/assets/Collapse-Regular-DysayoTY.woff2
@@ -184268,7 +184270,9 @@ web/tsconfig.app.json
 web/tsconfig.json
 web/tsconfig.node.json
 web/vite.config.ts
+web/public/apple-touch-icon.png
 web/public/favicon.ico
+web/public/icon-512.png
 web/public/fonts-terminal/JetBrainsMono-Bold.woff2
 web/public/fonts-terminal/JetBrainsMono-Italic.woff2
 web/public/fonts-terminal/JetBrainsMono-Regular.woff2

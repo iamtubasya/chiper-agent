@@ -5,18 +5,18 @@
 
 | Field | Nilai |
 |---|---|
-| generated_at | `2026-11-30T23:23:36Z` |
+| generated_at | `2026-12-01T00:19:28Z` |
 | repo | `https://<redacted>@github.com/iamtubasya/chiper-agent.git` |
 | branch | `main` |
-| HEAD | `1e46ac3` (2026-12-01T07:21:02+08:00) |
-| dirty files | 0 |
+| HEAD | `6fdb266` (2026-12-01T08:16:50+08:00) |
+| dirty files | 1 |
 | ahead/behind | `n/a` |
-| total files | **185,102** (reguler 184,982 + symlink 120) |
+| total files | **185,106** (reguler 184,986 + symlink 120) |
 | total dirs | 2,333 |
-| total LOC (terbaca) | 6,901,742 |
-| total size | 526.7 MB |
-| code fingerprint | `11797f5fbf2d40e4` |
-| FULL-INDEX | `references/FULL-INDEX.txt` (185,102 baris) |
+| total LOC (terbaca) | 6,901,764 |
+| total size | 528.1 MB |
+| code fingerprint | `a6e7ea75428b03d0` |
+| FULL-INDEX | `references/FULL-INDEX.txt` (185,106 baris) |
 
 
 ## Runtime mesin ini (saat probe jalan)
@@ -32,7 +32,7 @@
 
 | port | addr | proses |
 |---|---|---|
-| 9120 | `0.0.0.0:9120` | (("chiper",pid=2442317,fd=6)) |
+| 9120 | `0.0.0.0:9120` | (("chiper",pid=2556447,fd=6)) |
 | 42547 | `127.0.0.1:42547` | (("node",pid=277524,fd=24)) |
 | 20243 | `127.0.0.1:20243` | (("cloudflared",pid=2564837,fd=7)) |
 | 20242 | `127.0.0.1:20242` | (("cloudflared",pid=203098,fd=3)) |
@@ -51,8 +51,8 @@
 
 | file | size | mtime |
 |---|---|---|
-| `chiper_cli/web_dist/assets/index-DArCHQ2W.js` | 1.8M | 2026-11-30T16:57:50Z |
-| `chiper_cli/web_dist/assets/index-3reT-TEs.css` | 117K | 2026-11-30T16:57:50Z |
+| `chiper_cli/web_dist/assets/index-DArCHQ2W.js` | 1.8M | 2026-12-01T00:05:35Z |
+| `chiper_cli/web_dist/assets/index-3reT-TEs.css` | 117K | 2026-12-01T00:05:35Z |
 
 ## Komposisi per jenis file
 
@@ -66,7 +66,7 @@
 | other | 552 |
 | js | 371 |
 | yaml | 224 |
-| asset | 209 |
+| asset | 213 |
 | json | 174 |
 | shell | 139 |
 | other-lang | 89 |
@@ -86,9 +86,9 @@
 | `ui-tui` | 361 | 8 | dist/packages/scripts/src |
 | `packages` | 351 | 0 | chiper-research-ui |
 | `plugins` | 244 | 2 | browser/chiper-achievements/context_engine/dashboard_auth/disk-cleanup/google_meet/image_gen/kanban/memory/model-providers/observability/platforms |
-| `chiper_cli` | 195 | 121 | dashboard_auth/proxy/subcommands/web_dist |
+| `chiper_cli` | 197 | 121 | dashboard_auth/proxy/subcommands/web_dist |
 | `agent` | 121 | 93 | bundled_souls/lsp/secret_sources/transports |
-| `web` | 111 | 8 | public/src |
+| `web` | 113 | 8 | public/src |
 | `tools` | 106 | 87 | computer_use/environments/neutts_samples |
 | `gateway` | 79 | 29 | assets/builtin_hooks/platforms/relay |
 | `(root)` | 48 | 48 | .github/.plans/acp_adapter/acp_registry/agent/apps/assets/chiper_cli/cron/datagen-config-examples/docker/docs |
@@ -948,7 +948,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `apps/shared/src/json-rpc-gateway.ts` | ts | 336 | 9K | symbols: export JsonRpcGatewayClient |
 | `apps/shared/tsconfig.json` | json | 15 | 359B |  |
 
-### `chiper_cli/` — 195 file
+### `chiper_cli/` — 197 file
 
 | file | kind | LOC | size | role |
 |---|---|---|---|---|
@@ -989,7 +989,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `chiper_cli/dashboard_auth/base.py` | python | 220 | 8K | Abstract base + dataclasses + exceptions for dashboard auth providers. |
 | `chiper_cli/dashboard_auth/cookies.py` | python | 247 | 10K | Cookie helpers for dashboard auth. Three cookies in play: - chiper_session_at: the OAuth access token (HttpOnly, lifetime = token TTL, ~15 min) - chip |
 | `chiper_cli/dashboard_auth/login_page.py` | python | 534 | 17K | Server-rendered /login page. No React, no JavaScript dependency. Listed providers come from the registry; clicking a provider sends a GET to ``/auth/l |
-| `chiper_cli/dashboard_auth/middleware.py` | python | 368 | 15K | Auth-gate middleware for the dashboard. Engaged when ``app.state.auth_required is True``. The gate's job: 1. Allow a small set of routes through unaut |
+| `chiper_cli/dashboard_auth/middleware.py` | python | 375 | 16K | Auth-gate middleware for the dashboard. Engaged when ``app.state.auth_required is True``. The gate's job: 1. Allow a small set of routes through unaut |
 | `chiper_cli/dashboard_auth/prefix.py` | python | 201 | 8K | Helpers for X-Forwarded-Prefix support. Mission-control style deploys reverse-proxy the dashboard at a path prefix (e.g. ``mission-control.tilos.com/c |
 | `chiper_cli/dashboard_auth/public_paths.py` | python | 49 | 2K | Shared allowlist of ``/api/*`` paths that bypass dashboard auth. Two middlewares enforce dashboard auth and previously kept independent copies of this |
 | `chiper_cli/dashboard_auth/registry.py` | python | 58 | 2K | Module-level registry for DashboardAuthProvider instances. Plugins call ``register_provider`` via the plugin context hook at startup. The auth gate mi |
@@ -1127,6 +1127,7 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `chiper_cli/tools_config.py` | python | 3920 | 161K | Unified tool configuration for Chiper Agent. `chiper tools` and `chiper setup tools` both enter this module. Select a platform → toggle toolsets on/of |
 | `chiper_cli/uninstall.py` | python | 930 | 38K | Chiper Agent Uninstaller. Provides options for: - Full uninstall: Remove everything including configs and data - Keep data: Remove code but keep ~/.ch |
 | `chiper_cli/voice.py` | python | 846 | 32K | Process-wide voice recording + TTS API for the TUI gateway. Wraps ``tools.voice_mode`` (recording/transcription) and ``tools.tts_tool`` (text-to-speec |
+| `chiper_cli/web_dist/apple-touch-icon.png` | asset | 0 | 70K |  |
 | `chiper_cli/web_dist/assets/Collapse-Bold-mgICk9-_.woff2` | asset | 0 | 58K |  |
 | `chiper_cli/web_dist/assets/Collapse-Regular-DysayoTY.woff2` | asset | 0 | 61K |  |
 | `chiper_cli/web_dist/assets/Mondwest-Regular-CWscgue7.woff2` | asset | 0 | 23K |  |
@@ -1137,11 +1138,12 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `chiper_cli/web_dist/assets/filler-bg0-DxMaWJpb.webp` | asset | 0 | 181K |  |
 | `chiper_cli/web_dist/assets/index-3reT-TEs.css` | other | 2 | 117K |  |
 | `chiper_cli/web_dist/assets/index-DArCHQ2W.js` | js | 0 | 1.8M |  |
-| `chiper_cli/web_dist/favicon.ico` | asset | 0 | 8K |  |
+| `chiper_cli/web_dist/favicon.ico` | asset | 0 | 193K |  |
 | `chiper_cli/web_dist/fonts-terminal/JetBrainsMono-Bold.woff2` | asset | 0 | 92K |  |
 | `chiper_cli/web_dist/fonts-terminal/JetBrainsMono-Italic.woff2` | asset | 0 | 94K |  |
 | `chiper_cli/web_dist/fonts-terminal/JetBrainsMono-Regular.woff2` | asset | 0 | 90K |  |
-| `chiper_cli/web_dist/index.html` | other | 17 | 510B |  |
+| `chiper_cli/web_dist/icon-512.png` | asset | 0 | 479K |  |
+| `chiper_cli/web_dist/index.html` | other | 21 | 782B |  |
 | `chiper_cli/web_server.py` | python | 0 | 473K |  |
 | `chiper_cli/webhook.py` | python | 298 | 9K | chiper webhook — manage dynamic webhook subscriptions from the CLI. Usage: chiper webhook subscribe <name> [options] chiper webhook list chiper webhoo |
 | `chiper_cli/win_pty_bridge.py` | python | 179 | 6K | Windows ConPTY bridge for the `chiper dashboard` chat tab. Drop-in counterpart to ``chiper_cli.pty_bridge.PtyBridge`` for native Windows. Mirrors the  |
@@ -4502,18 +4504,20 @@ diambil dari docstring/komentar pembuka file itu sendiri.
 | `ui-tui/tsconfig.json` | json | 20 | 528B |  |
 | `ui-tui/vitest.config.ts` | ts | 7 | 137B |  |
 
-### `web/` — 111 file
+### `web/` — 113 file
 
 | file | kind | LOC | size | role |
 |---|---|---|---|---|
 | `web/README.md` | docs | 104 | 6K | Chiper Agent — Web UI |
 | `web/eslint.config.js` | js | 23 | 616B |  |
-| `web/index.html` | other | 16 | 412B |  |
+| `web/index.html` | other | 20 | 684B |  |
 | `web/package.json` | json | 53 | 1K |  |
-| `web/public/favicon.ico` | asset | 0 | 8K |  |
+| `web/public/apple-touch-icon.png` | asset | 0 | 70K |  |
+| `web/public/favicon.ico` | asset | 0 | 193K |  |
 | `web/public/fonts-terminal/JetBrainsMono-Bold.woff2` | asset | 0 | 92K |  |
 | `web/public/fonts-terminal/JetBrainsMono-Italic.woff2` | asset | 0 | 94K |  |
 | `web/public/fonts-terminal/JetBrainsMono-Regular.woff2` | asset | 0 | 90K |  |
+| `web/public/icon-512.png` | asset | 0 | 479K |  |
 | `web/src/App.tsx` | ts | 1272 | 39K | symbols: export App |
 | `web/src/components/AuthWidget.tsx` | ts | 150 | 5K | symbols: export AuthWidget |
 | `web/src/components/AutoField.tsx` | ts | 206 | 6K | symbols: export AutoField |

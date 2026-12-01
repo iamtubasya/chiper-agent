@@ -38,3 +38,10 @@ skill_version=1.0.0 (unchanged)
 note=patch update: gate web UI build (dashboard.build_on_update=auto) + penanda .webui_enabled + preflight disk sebelum npm; 17 tes baru, 51+133 passed
 sync: SKILL.md: disalin; scripts/map_probe.py: sama; scripts/selfupdate.py: sama
 
+## 2026-12-01T00:19:33Z — rebuild
+head=6fdb266 dirty=1 files=185106 dirs=2333 loc=6901764
+map_sha=5ad61ac6ccb2ba58
+skill_version=1.0.0 (unchanged)
+note=brand: favicon chiperFlux (multi-size) + apple-touch 180 + icon-512; perbaiki type icon + gate publik auth; bundle rebuild, live 200 semua
+sync: SKILL.md: disalin; scripts/map_probe.py: sama; scripts/selfupdate.py: sama
+
