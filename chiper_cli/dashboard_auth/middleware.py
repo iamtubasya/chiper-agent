@@ -44,6 +44,13 @@ _GATE_PUBLIC_PREFIXES: tuple[str, ...] = (
     "/api/auth/providers",
     "/assets/",
     "/favicon.ico",
+    # Ikon brand tambahan. Browser memintanya SEBELUM login (tab, home-screen
+    # bookmark, splash iOS), jadi wajib lolos gate — kalau tidak ia dibelokkan
+    # ke /login dan tab menampilkan ikon kosong. Semua ini aset publik statis
+    # yang memang sudah dikirim ke setiap pengunjung di index.html.
+    "/apple-touch-icon.png",
+    "/icon-512.png",
+    "/apple-touch-icon-precomposed.png",
     "/ds-assets/",
     "/fonts/",
     "/fonts-terminal/",
