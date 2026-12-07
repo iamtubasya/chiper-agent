@@ -18,8 +18,13 @@ metadata:
   domain: assessment
   workflow: methodology
   tool_count: 12
-  guide_count: 8
+  guide_count: 0
   last_reviewed: "2026-11-26"
+references:
+  - path: ~/.chiper/skills/chiper-cyber/chiper-bb-methodology/SKILL.md
+  - path: ~/.chiper/skills/chiper-cyber/chiper-bb-methodology/payloads.md
+  - path: ~/.chiper/skills/chiper-cyber/chiper-bb-methodology/test-cases.md
+  - path: ~/.chiper/skills/chiper-cyber/chiper-bb-methodology/references/vendor-product-public-endpoint-triage.md
 sources: community, public_research
 ---
 
@@ -611,8 +616,7 @@ intact, read path is the one that skips it.
   (`Could not initialize class at.compax.foundation.core.db.HikariDatasource`) is origin behaviour.
   `X-Cache: Error from cloudfront` / `X-Amz-Cf-Pop` is the edge — same trap as the edge-vs-origin
   rule, and it is not origin behaviour. Only an origin `5xx` counts.
-- **Credential-insensitivity is the second half of the proof.** Resend with `Authorization: Bearer
-***  <garbage>` and `Basic <base64>`. Byte-identical responses mean the header is never evaluated on
+- **Credential-insensitivity is the second half of the proof.** Resend with `Authorization: Bearer <garbage>` and `Basic <base64>`. Byte-identical responses mean the header is never evaluated on
   that path. (Pairs with the Body-Diff Rule.)
 - **Do not attempt to retrieve data through the hole.** The `5xx` means the request died before
   returning rows — that *is* the evidence, and it is enough. Pushing harder once the backend
@@ -672,8 +676,10 @@ The defensible write-up stops at the bypass.
 ### Cross-Tenant-Write Rule (`code 0` ≠ the write landed where you aimed)
 
 A mutating call that returns success is **not** evidence of cross-tenant write. Servers commonly
-ignore the tenant/object ID you supply and act on the caller's own identity instead — the call
-succeeds, the effect lands somewhere harmless, and a careless read of the response says "critical".
+ignore the tenant/object ID you supply (the most expensive false positive in BOLA/IDOR hunting:
+`homeId`, `orgId`, `accountId`, `teamId`, `projectId`) and act on the caller's own identity instead
+— the call succeeds, the effect lands somewhere harmless, and a careless read of the response says
+"critical".
 
 **Rules:**
 - After any "cross-tenant write" success, read the **effect**, not the status. Re-list the objects
@@ -685,15 +691,26 @@ succeeds, the effect lands somewhere harmless, and a careless read of the respon
   setup step and never touched by it.
 - Prefer a **negative control with a bogus target ID** in the same run. If bogus and victim IDs
   produce the same outcome, the ID is decorative.
+- A contradictory pair is the tell that the key is being ignored: **the response body names your
+  own resource while your request named the victim's**. When `homeId` is in both the request and
+  the response, compare them — if the response echoes the actor's ID, the field is decorative.
 - Some handlers reject the genuinely-absurd case only (e.g. "you can not share it with yourself")
   and accept everything else. That error is **not** proof the ownership check exists — the next
   request with a third-party invitee is the real test.
+- Same discipline as the Body-Diff and Path-Normalization rules: judge by *effect on the victim
+  object*, never by status code or the word "success".
 
 **Lesson from an authorized engagement:** `homeSharedInvitation` accepted `homeId` belonging to
 another account and returned `code 0`. Re-reading as a freshly-created fifth account showed the new
 membership had landed on the **caller's own** home, not the target's. A repeated invite also
 surfaced the *caller's* home in the invitee's list, confirming `homeId` was ignored server-side.
 Verified negative, not a finding — and the clean-observer step is what caught it.
+
+**Lesson (authorized IoT-cloud engagement, 2026-10-28):** `homeSharedInvitation` with
+`{"homeId": <victim-home>, "inviteeEmail": <third-acct>}` returned `code 0 request success`.
+Two read-backs from the invitee showed the new membership was on the **attacker's own home**, not
+the victim's. A fifth, invitation-free account was needed to prove it cleanly, because the fourth
+account had already been invited by the same actor in an earlier control.
 
 ### Baseline-vs-Tampered Rule (client-supplied amount, price, or quantity)
 
@@ -828,7 +845,7 @@ For any iteration that runs more than 5 times, **use Python (with try/except per
 
 ### Heredoc Ban — write Python via `execute_code`, not shell heredocs
 
-On this host (MSYS/git-bash terminal), inline Python through `python << 'EOF'` heredocs fails two ways that each cost multiple tool calls:
+Inline Python through `python << 'EOF'` heredocs fails two ways that each cost multiple tool calls:
 
 - **Escape mangling:** `b"\x00"` inside the heredoc reaches the file as a literal NUL byte → `SyntaxError: source code cannot contain null bytes`. Nested quoting (`python -c "…"` wrapping a script that itself contains quotes) breaks the same way.
 - **`&` trips the backgrounding detector:** any bitwise `&` / `and`-style operator in the code makes the terminal reject the call with "Foreground command uses '&' backgrounding" — even inside a quoted heredoc.
@@ -837,64 +854,30 @@ On this host (MSYS/git-bash terminal), inline Python through `python << 'EOF'` h
 
 **Lesson from this session:** four consecutive failed calls (null-byte syntax error, unterminated triple-quote, `&` rejection, path-not-found from a mangled `cd` chain) before switching to `execute_code` — every probe then ran first try.
 
-### /tmp is NOT shared between git-bash and the execute_code sandbox
+### /tmp may not be shared between the shell and the execute_code sandbox
 
-`terminal` (git-bash) writes `/tmp/x.html`; the `execute_code` Python sandbox resolves
-`/tmp` to a DIFFERENT temp root (`/tmp/hermes_sandbox_*`)
-and raises `FileNotFoundError`. Symptom: you `curl -o /tmp/f` in one call, then
-`open('/tmp/f')` in `execute_code` fails.
+`terminal` writes `/tmp/x.html`; `execute_code` runs in its own process and may resolve
+`/tmp` to a DIFFERENT temp root, raising `FileNotFoundError`. Symptom: you `curl -o /tmp/f`
+in one call, then `open('/tmp/f')` in `execute_code` fails.
 
 **Fix:** when a file must cross the boundary, write it under `$HOME`
 (`cp /tmp/f ~/f`) and read it back with `os.path.expanduser('~/f')`. Never hand a
 raw `/tmp` path from a terminal call into `execute_code`.
 
-### Cross-Tenant-Write Rule (a `code 0` proves nothing until you know WHAT changed)
-
-The most expensive false positive in BOLA/IDOR hunting: you send a mutation carrying a
-client-supplied tenant key (`homeId`, `orgId`, `accountId`, `teamId`, `projectId`) pointing at
-a **victim's** object. The server answers `200 / code 0 / request success`. That is NOT proof of
-a cross-tenant write. Many backends **ignore the client's tenant key entirely** and resolve the
-target from the caller's session instead. You asked to write into the victim's object and the
-server wrote into *yours* — and said "success" because the operation it actually performed succeeded.
-
-**Rules:**
-- A write is only a finding once you know **which object was mutated**. Read it back on the
-  **victim's** principal, never only on the actor's. `code 0` + no victim-visible change = negative.
-- **Use a clean discriminator principal.** The read-back must come from an account that has
-  *never* been in a sharing/invite/membership relation with the actor. A principal that was
-  already invited once is contaminated: its object list will show the actor's object and you will
-  misread a pre-existing relationship as a fresh escalation.
-- A contradictory pair is the tell that the key is being ignored: **the response body names your
-  own resource while your request named the victim's**. When `homeId` is in both the request and
-  the response, compare them — if the response echoes the actor's ID, the field is decorative.
-- Self-invite / self-share guards return distinct codes (`"you can not share it with yourself"`).
-  Hitting that guard first tells you nothing about whether the *tenant* check exists — retest with
-  a third principal before concluding either way.
-- Same discipline as the Body-Diff and Path-Normalization rules: judge by *effect on the victim
-  object*, never by status code or the word "success".
-
-**Lesson (authorized IoT-cloud engagement, 2026-10-28):** `homeSharedInvitation` with
-`{"homeId": <victim-home>, "inviteeEmail": <third-acct>}` returned `code 0 request success`.
-Two read-backs from the invitee showed the new membership was on the **attacker's own home**, not
-the victim's — the server ignores the supplied `homeId`. A fifth, invitation-free account was
-needed to prove it cleanly, because the fourth account had already been invited by the same actor
-in an earlier control. Verified negative, not a Critical. Reporting it would have burned credibility
-on the engagement's one interesting-looking lead.
-
 ---
 
 ## Related Skills & Chains
 
-- **`chiper-engagement-manager`** — When PART 0 mode is confirmed (redteam / wapt + blackbox|greybox). Workflow primitive: after the engagement-type answer is locked, hand off to `chiper-engagement-manager` (`guides/engagement-lifecycle-guide.md` + `guides/scope-management-guide.md`) untuk kunci scope, rules, dan tahapan engagement.
+- **`chiper-engagement-manager`** — When PART 0 mode is confirmed (redteam / wapt + blackbox|greybox). Workflow primitive: after the engagement-type answer is locked, hand off to `chiper-engagement-manager` (`chiper-engagement-manager/guides/engagement-lifecycle-guide.md` + `chiper-engagement-manager/guides/scope-management-guide.md`) untuk kunci scope, rules, dan tahapan engagement.
 - **`chiper-security-bounty-hunter`** — When the user asks a generic "what should I do" or starts a new target. Workflow primitive: `chiper-security-bounty-hunter` adalah orchestrator bounty (program selection, platform matrix, 6-step workflow); skill ini (`chiper-bb-methodology`) menyediakan 5-phase workflow yang dijalankannya.
-- **`chiper-verification-loop`** — When a finding completes Phase 4 and is about to be written up. Workflow primitive: Phase 5 explicitly runs the 7-Question Gate (`guides/false-positive-triage-guide.md`); only findings that pass all 7 questions get handed off to reporting.
-- **`chiper-recon-osint`** + **`chiper-osint`** — When Phase 1 (Recon) is active. Workflow primitive: Phase 1's "Wide approach" delegates to `chiper-recon-osint` for asset arsenal and the live-host + URL pipeline (`guides/information-gathering-cli-reference.md`).
+- **`chiper-verification-loop`** — When a finding completes Phase 4 and is about to be written up. Workflow primitive: Phase 5 explicitly runs the 7-Question Gate (`chiper-verification-loop/guides/false-positive-triage-guide.md`); only findings that pass all 7 questions get handed off to reporting.
+- **`chiper-recon-osint`** + **`chiper-osint`** — When Phase 1 (Recon) is active. Workflow primitive: Phase 1's "Wide approach" delegates to `chiper-recon-osint` for asset arsenal and the live-host + URL pipeline (`chiper-recon-osint/guides/information-gathering-cli-reference.md`).
 - **`chiper-vulnerability-assessment`** — When Phase 3 needs triage otomatis. Workflow primitive: scanner output = triage input; manual verification tetap di class skill (`chiper-web-*`).
-- **`chiper-exploit-development`** — When Phase 4 builds the PoC. Workflow primitive: PoC aman + chain dampak (`guides/poc-development-guide.md` ada di `chiper-security-bounty-hunter`).
+- **`chiper-exploit-development`** — When Phase 4 builds the PoC. Workflow primitive: PoC aman + chain dampak (`chiper-security-bounty-hunter/guides/poc-development-guide.md`).
 
 ---
 
-## Operator Notes (Claude-BugHunter)
+## Operator Notes
 
 > Engagement-derived additions to the vendored foundation. Wisdom from real
 > authorized engagements + Phase 2 verification across this repo's 31+
@@ -1023,7 +1006,7 @@ bernama sub-skill yang ADA di registry chiper-cyber (root `SKILL.md` §4).
 
 | Fase | Skill chiper-cyber |
 |---|---|
-| Phase 0 — mode & scope | `chiper-engagement-manager` (`guides/scope-management-guide.md`, `guides/engagement-lifecycle-guide.md`) + `chiper-security-bounty-hunter` |
+| Phase 0 — mode & scope | `chiper-engagement-manager` (`chiper-engagement-manager/guides/scope-management-guide.md`, `chiper-engagement-manager/guides/engagement-lifecycle-guide.md`) + `chiper-security-bounty-hunter` |
 | Phase 1 — recon | `chiper-recon-osint`, `chiper-osint`, `chiper-dns-attacks` |
 | Phase 2 — mapping | `chiper-frontend-api-reverse` (JS bundle mining), `chiper-api-security`, `chiper-codebase-onboarding`, `chiper-identity-provider-attack` (auth model) |
 | Phase 3 — discovery | ikuti decision flow PART 2 → kelas per tabel bawah; scanner otomatis = triage input via `chiper-vulnerability-assessment` |
@@ -1050,6 +1033,17 @@ bernama sub-skill yang ADA di registry chiper-cyber (root `SKILL.md` §4).
 | Price / coupon / workflow (business logic) | `chiper-insecure-design` | 3 |
 | GitHub Actions / CI-CD | `chiper-ci-cd-supply-chain-attack` + `chiper-gitops-security` | 1–3 |
 | Bucket / container / k8s | `chiper-cloud-security` + `chiper-container-security` + `chiper-kubernetes-attack` | 3 |
+| SSO cloud / Entra ID / Okta / M365 | `chiper-cloud-identity-attack` + `chiper-identity-provider-attack` | 2–3 |
+| DB langsung terbuka (3306/5432/27017/1433) | `chiper-database-attack` | 3 |
+| CDN / edge / origin discovery di balik WAF | `chiper-edge-computing-security` | 1–4 |
+| Aksi berisiko / rate-heavy / target produksi | `chiper-safety-guard` | semua |
+| Mobile app (APK/IPA, Android/iOS) | `chiper-mobile-security` + `chiper-mobile-app-instrumentation` | 2–3 |
+| VPN appliance / remote access (Ivanti, Fortinet, Citrix) | `chiper-vpn-attack` | 3 |
+| HTTP smuggling / desync / protocol state | `chiper-protocol-state-exploitation` | 3 |
+| Secrets di bundle JS / CI / repo | `chiper-secret-management-attack` | 2 |
+| Login / credential / rate-limit bypass | `chiper-password-attack` | 3 |
+| Scope network / host internal | `chiper-network-pentest` | 1–3 |
+| N-day: patch-diff → PoC biner | `chiper-binary-reverse` + `chiper-patch-to-poc-pipeline` | 3–4 |
 | LLM / RAG / agent feature | `chiper-llm-red-team` + `chiper-ai-security` | 3 |
 | Web3 / DeFi / L2 / oracle | `chiper-blockchain-web3` + `chiper-blockchain-l2-attack` + `chiper-crypto-attacks` | 3 |
 | Signed request / anti-bot token | `chiper-frontend-api-reverse` | 2 |

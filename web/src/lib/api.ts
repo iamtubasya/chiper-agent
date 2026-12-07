@@ -653,6 +653,27 @@ export const api = {
   // runs under. Omitted/empty profile = the dashboard's own profile.
   getSkills: (profile?: string) =>
     fetchJSON<SkillInfo[]>(`/api/skills${profileQuery(profile)}`),
+  getSkillHistory: (opts?: {
+    limit?: number;
+    skill?: string;
+    action?: string;
+    since?: string;
+    profile?: string;
+  }) => {
+    const q = new URLSearchParams();
+    if (opts?.limit) q.set("limit", String(opts.limit));
+    if (opts?.skill) q.set("skill", opts.skill);
+    if (opts?.action) q.set("action", opts.action);
+    if (opts?.since) q.set("since", opts.since);
+    const qs = q.toString();
+    const prof = profileQuery(opts?.profile);
+    const tail = [qs, prof.replace(/^\?/, "")].filter(Boolean).join("&");
+    return fetchJSON<{ items: SkillHistoryEvent[]; total: number }>(
+      `/api/skills/history${tail ? `?${tail}` : ""}`,
+    );
+  },
+  getSkillStats: (profile?: string) =>
+    fetchJSON<SkillHistoryStats>(`/api/skills/stats${profileQuery(profile)}`),
   toggleSkill: (name: string, enabled: boolean, profile?: string) =>
     fetchJSON<{ ok: boolean }>("/api/skills/toggle", {
       method: "PUT",
@@ -1929,6 +1950,22 @@ export interface SkillInfo {
   description: string;
   category: string;
   enabled: boolean;
+}
+
+export interface SkillHistoryEvent {
+  ts: string;
+  skill: string;
+  action: string;
+  file?: string;
+  source?: string;
+}
+
+export interface SkillHistoryStats {
+  total: number;
+  by_skill: Record<string, number>;
+  by_action: Record<string, number>;
+  first: string | null;
+  last: string | null;
 }
 
 export interface SkillContent {

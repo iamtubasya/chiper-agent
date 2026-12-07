@@ -581,19 +581,164 @@ def _mutate(skill_name: str, mutator, *, require_curation_eligible: bool = False
 
 
 # ---------------------------------------------------------------------------
+# Event log — append-only history of every skill invocation
+#
+# ``.usage.json`` is an odometer: counters plus the last timestamp, no history.
+# The event log is the trip book: one JSON line per event, so "which skill,
+# when" survives. Append-only by design (O_APPEND, single write) so concurrent
+# processes never interleave a line, and best-effort like every other piece of
+# telemetry here: a broken log never breaks the tool call.
+# ---------------------------------------------------------------------------
+
+EVENTS_MAX_BYTES = 20 * 1024 * 1024  # rotate at 20 MB, keep one generation
+
+
+def _events_file() -> Path:
+    return _skills_dir() / ".usage-events.jsonl"
+
+
+def _rotate_events_if_needed(path: Path) -> None:
+    """Rename the log to ``.1`` once it passes the size cap (one generation)."""
+    try:
+        if path.exists() and path.stat().st_size >= EVENTS_MAX_BYTES:
+            os.replace(path, path.with_name(path.name + ".1"))
+    except OSError as e:
+        logger.debug("Failed to rotate %s: %s", path, e)
+
+
+def append_event(
+    skill_name: str,
+    action: str,
+    *,
+    file_path: Optional[str] = None,
+    source: Optional[str] = None,
+    extra: Optional[Dict[str, Any]] = None,
+    ts: Optional[str] = None,
+) -> None:
+    """Append one event line to ``~/.chiper/skills/.usage-events.jsonl``.
+
+    Record shape::
+
+        {"action": "view", "file": "references/api.md", "skill": "chiper-web-sqli",
+         "source": "skill_view", "ts": "2026-12-07T09:45:12.123456+00:00"}
+
+    Best-effort: any failure logs at DEBUG and returns.
+    """
+    if not skill_name or not action:
+        return
+    path = _events_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _rotate_events_if_needed(path)
+        record: Dict[str, Any] = {
+            "ts": ts or _now_iso(),
+            "skill": str(skill_name),
+            "action": str(action),
+        }
+        if file_path:
+            record["file"] = str(file_path)
+        if source:
+            record["source"] = str(source)
+        if extra:
+            for key, value in extra.items():
+                record.setdefault(str(key), value)
+        line = (json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+        # O_APPEND + one write = atomic line append across processes.
+        fd = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
+        try:
+            os.write(fd, line)
+        finally:
+            os.close(fd)
+    except Exception as e:
+        logger.debug(
+            "skill_usage.append_event(%s, %s) failed: %s", skill_name, action, e, exc_info=True
+        )
+
+
+def load_events(
+    *,
+    limit: Optional[int] = None,
+    skill: Optional[str] = None,
+    action: Optional[str] = None,
+    since: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Read the event log, newest first, with optional filters.
+
+    ``since`` is an ISO timestamp; malformed lines (a torn write, a hand edit)
+    are skipped rather than raising.
+    """
+    path = _events_file()
+    if not path.exists():
+        return []
+    since_dt = _parse_iso_timestamp(since) if since else None
+    rows: List[Dict[str, Any]] = []
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            for raw in fh:
+                raw = raw.strip()
+                if not raw:
+                    continue
+                try:
+                    rec = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(rec, dict):
+                    continue
+                if skill and rec.get("skill") != skill:
+                    continue
+                if action and rec.get("action") != action:
+                    continue
+                if since_dt is not None:
+                    ts = _parse_iso_timestamp(rec.get("ts"))
+                    if ts is None or ts < since_dt:
+                        continue
+                rows.append(rec)
+    except OSError as e:
+        logger.debug("Failed to read %s: %s", path, e)
+        return []
+    rows.reverse()
+    return rows[:limit] if limit else rows
+
+
+def events_summary() -> Dict[str, Any]:
+    """Aggregate the event log: total, per skill, per action, first/last seen."""
+    events = load_events()
+    by_skill: Dict[str, int] = {}
+    by_action: Dict[str, int] = {}
+    for rec in events:
+        name = str(rec.get("skill") or "")
+        act = str(rec.get("action") or "")
+        if name:
+            by_skill[name] = by_skill.get(name, 0) + 1
+        if act:
+            by_action[act] = by_action.get(act, 0) + 1
+    stamps = [str(r.get("ts")) for r in events if r.get("ts")]
+    return {
+        "total": len(events),
+        "by_skill": dict(sorted(by_skill.items(), key=lambda kv: -kv[1])),
+        "by_action": dict(sorted(by_action.items(), key=lambda kv: -kv[1])),
+        "first": min(stamps) if stamps else None,
+        "last": max(stamps) if stamps else None,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Public counter-bump helpers — telemetry for ALL skills (observability only)
 # ---------------------------------------------------------------------------
 
-def bump_view(skill_name: str) -> None:
+def bump_view(skill_name: str, file_path: Optional[str] = None) -> None:
     """Bump view_count and last_viewed_at. Called from skill_view().
 
     Tracks every skill regardless of provenance — built-ins and hub skills
     included. Usage telemetry is observability, not a curation signal.
     """
+    ts = _now_iso()
+
     def _apply(rec: Dict[str, Any]) -> None:
         rec["view_count"] = int(rec.get("view_count") or 0) + 1
-        rec["last_viewed_at"] = _now_iso()
+        rec["last_viewed_at"] = ts
     _mutate(skill_name, _apply)
+    append_event(skill_name, "view", file_path=file_path, source="skill_view", ts=ts)
 
 
 def bump_use(skill_name: str) -> None:
@@ -602,10 +747,13 @@ def bump_use(skill_name: str) -> None:
 
     Tracks every skill regardless of provenance.
     """
+    ts = _now_iso()
+
     def _apply(rec: Dict[str, Any]) -> None:
         rec["use_count"] = int(rec.get("use_count") or 0) + 1
-        rec["last_used_at"] = _now_iso()
+        rec["last_used_at"] = ts
     _mutate(skill_name, _apply)
+    append_event(skill_name, "use", source="skill_view", ts=ts)
 
 
 def bump_patch(skill_name: str) -> None:
@@ -613,10 +761,13 @@ def bump_patch(skill_name: str) -> None:
 
     Tracks every skill regardless of provenance.
     """
+    ts = _now_iso()
+
     def _apply(rec: Dict[str, Any]) -> None:
         rec["patch_count"] = int(rec.get("patch_count") or 0) + 1
-        rec["last_patched_at"] = _now_iso()
+        rec["last_patched_at"] = ts
     _mutate(skill_name, _apply)
+    append_event(skill_name, "patch", source="skill_manage", ts=ts)
 
 
 def mark_agent_created(skill_name: str) -> None:

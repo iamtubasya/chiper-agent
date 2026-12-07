@@ -9656,6 +9656,39 @@ async def get_skills(profile: Optional[str] = None):
     return skills
 
 
+@app.get("/api/skills/history")
+async def get_skill_history(
+    limit: int = 100,
+    skill: Optional[str] = None,
+    action: Optional[str] = None,
+    since: Optional[str] = None,
+    profile: Optional[str] = None,
+):
+    """Riwayat pemanggilan skill, terbaru dulu (event log append-only).
+
+    Sumbernya ``~/.chiper/skills/.usage-events.jsonl``: satu baris per kejadian
+    berisi nama skill, jam, aksi, dan file yang dibuka.
+    """
+    from tools.skill_usage import load_events
+
+    capped = max(1, min(int(limit or 100), 1000))
+    with _profile_scope(profile):
+        events = load_events(
+            limit=capped, skill=skill or None, action=action or None, since=since or None
+        )
+    return {"items": events, "total": len(events)}
+
+
+@app.get("/api/skills/stats")
+async def get_skill_stats(profile: Optional[str] = None):
+    """Agregat riwayat: total kejadian, per skill, per aksi, rentang waktu."""
+    from tools.skill_usage import events_summary
+
+    with _profile_scope(profile):
+        summary = events_summary()
+    return summary
+
+
 @app.put("/api/skills/toggle")
 async def toggle_skill(body: SkillToggle, profile: Optional[str] = None):
     from chiper_cli.skills_config import get_disabled_skills, save_disabled_skills

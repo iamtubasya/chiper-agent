@@ -1675,7 +1675,7 @@ def _skill_view_with_bump(args, **kw):
             resolved = parsed.get("name") or name
             if resolved:
                 from tools.skill_usage import bump_use, bump_view
-                bump_view(str(resolved))
+                bump_view(str(resolved), file_path=args.get("file_path"))
                 # A skill_view tool call is the agent actively loading the skill
                 # to act on it — that counts as use, not just a browse/view.
                 # Curator's stale timer keys off last_used_at (see agent/curator.py).
