@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# py - pilih interpreter Python yang PUNYA Pillow + numpy (dan edge-tts kalau ada).
+# Dipakai semua perintah skill ini: `$S/py render.py ...` — jangan panggil `python3` langsung,
+# karena python3 sistem sering tidak punya Pillow/numpy.
+set -u
+tanya() { "$1" -c 'import PIL, numpy' >/dev/null 2>&1; }
+
+# 1) override manual kalau user mau
+if [ -n "${CHIPER_VIDEO_PY:-}" ] && tanya "$CHIPER_VIDEO_PY"; then
+  exec "$CHIPER_VIDEO_PY" "$@"
+fi
+# 2) venv bersama yang disiapkan skill ini
+CHIPER_HOME="${CHIPER_HOME:-$HOME/.chiper}"
+for c in \
+  "$HOME/.local/share/chiper-video-venv/bin/python" \
+  "$CHIPER_HOME/video-venv/bin/python" \
+  python3 python
+do
+  if command -v "$c" >/dev/null 2>&1 && tanya "$c"; then exec "$c" "$@"; fi
+done
+# 3) tidak ada yang siap -> beri jalan keluar yang jelas, jangan gagal misterius
+cat >&2 <<'EOF'
+[GAGAL] Tidak ada Python dengan Pillow + numpy.
+
+Sekali saja, jalankan:
+  python3 -m venv "$HOME/.local/share/chiper-video-venv"
+  "$HOME/.local/share/chiper-video-venv/bin/pip" install pillow numpy edge-tts
+
+Lalu ulangi perintah yang sama. (Skill ini memakai venv itu otomatis lewat `scripts/py`.)
+EOF
+exit 1

@@ -697,6 +697,7 @@ SOUL_SKILL_SCOPES: Dict[str, Dict[str, Any]] = {
             "devops",
             "github",
             "autonomous-ai-agents",
+            "video",
         ],
         "allow_skills": [
             "chiper-agent",
@@ -724,6 +725,7 @@ SOUL_SKILL_SCOPES: Dict[str, Dict[str, Any]] = {
             "devops",
             "github",
             "autonomous-ai-agents",
+            "video",
         ],
         "allow_skills": [
             "chiper-agent",
@@ -753,6 +755,7 @@ SOUL_SKILL_SCOPES: Dict[str, Dict[str, Any]] = {
             "devops",
             "github",
             "autonomous-ai-agents",
+            "video",
         ],
         "allow_skills": [
             "chiper-agent",
@@ -788,6 +791,7 @@ SOUL_SKILL_SCOPES: Dict[str, Dict[str, Any]] = {
             "note-taking",
             "social-media",
             "autonomous-ai-agents",
+            "video",
             "dogfood",
             "smart-home",
             "yuanbao",
